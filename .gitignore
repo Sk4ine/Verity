@@ -114,3 +114,5 @@ InitTestScene*.unity*
 /[Aa]ssets/[Ss]ceneDependencyCache*
 
 AGENTS.md
+AGENTS.md.meta
+.idea/
