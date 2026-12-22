@@ -73,6 +73,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d393dd4561f3dac488d2e9a858ec54a5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Verity.Runtime::Verity.UI.LeverAnimationNotifier
+  pullTrigger: Pull
 --- !u!1 &3947154744113936454
 GameObject:
   m_ObjectHideFlags: 0
@@ -276,6 +277,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Verity.Runtime::Verity.UI.HoverOutlineToggle
   outlineObject: {fileID: 3947154744113936454}
   leverNotifier: {fileID: 2440940720448130780}
+  gameView: {fileID: 0}
 --- !u!114 &7261939932280883435
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -330,18 +332,6 @@ MonoBehaviour:
           m_IntArgument: 0
           m_FloatArgument: 0
           m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-      - m_Target: {fileID: 8780295320843222772}
-        m_TargetAssemblyTypeName: UnityEngine.Animator, UnityEngine
-        m_MethodName: SetTrigger
-        m_Mode: 5
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: Pull
           m_BoolArgument: 0
         m_CallState: 2
 --- !u!1 &9004344796316011369

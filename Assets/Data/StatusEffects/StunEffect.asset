@@ -16,3 +16,4 @@ MonoBehaviour:
   displayName: Stunned
   description: 
   icon: {fileID: 8214239742941516318, guid: 87fb598f6cd769a40ba181360fb1e0d5, type: 3}
+  iconColor: {r: 0.42745098, g: 0.17254902, b: 0.4, a: 1}

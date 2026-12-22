@@ -12,4 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d0f1a2b3c4d5e6f708192a3b4c5d6e08, type: 3}
   m_Name: FalsityAbility
   m_EditorClassIdentifier: 
+  powerPerLevel: 0.1
   cloneHp: 9
+  cloneEffect: {fileID: 11400000, guid: 2d718916068fa73418e2073732d74ccb, type: 2}

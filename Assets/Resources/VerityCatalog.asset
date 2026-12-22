@@ -30,7 +30,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 01de3d4b50cc1524396094f3a850b679, type: 2}
   - {fileID: 11400000, guid: 5d7b78beaa9e83f45b28667d586665db, type: 2}
   affixChance: 0.25
-  startingCurrency: 100
+  startingCurrency: 600
   rouletteCost: 50
   upgradeCost: 125
   roundWinReward: 100
+  roundRewardGrowthPerRound: 0.1

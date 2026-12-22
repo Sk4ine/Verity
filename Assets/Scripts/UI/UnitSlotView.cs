@@ -1,4 +1,5 @@
 using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -17,7 +18,9 @@ namespace Verity.UI
         [SerializeField] private GameObject attackInfo;
         [SerializeField] private RectTransform hpBarRoot;
         [SerializeField] private Image hpFill;
-        [SerializeField] private Text emptyText;
+        [SerializeField] private TMP_Text hpText;
+        [SerializeField] private GameObject hpIcon;
+        [SerializeField] private Image emptyIcon;
         [SerializeField] private Text badgeText;
         [SerializeField] private GameObject affixIndicator;
         [SerializeField] private Image statusIcon;
@@ -27,10 +30,14 @@ namespace Verity.UI
         [SerializeField] private Color filledColor = new Color(39f / 255f, 31f / 255f, 56f / 255f);
         [SerializeField] private Color emptyColor = new Color(31f / 255f, 25f / 255f, 44f / 255f);
         [SerializeField] private Color defaultBorderColor = new Color(65f / 255f, 53f / 255f, 89f / 255f);
+        [SerializeField] private Color selectedBorderColor = new Color(1f, 217f / 255f, 61f / 255f);
+        [SerializeField] private Color assignedBorderColor = new Color(90f / 255f, 216f / 255f, 122f / 255f);
+        [SerializeField] private Color dragHighlightColor = new Color(1f, 217f / 255f, 61f / 255f);
         [SerializeField] private int slotIndex;
 
         private VerityDefinition hoverDefinition;
         private VerityAffix hoverAffix;
+        private StatusEffect hoverStatus;
         private int hoverHp;
         private int hoverMaxHp;
         private int hoverAttack;
@@ -42,6 +49,7 @@ namespace Verity.UI
         public int SlotIndex => slotIndex;
         public VerityDefinition HoverDefinition => hoverDefinition;
         public VerityAffix HoverAffix => hoverAffix;
+        public StatusEffect HoverStatus => hoverStatus;
         public int HoverLevel => hoverLevel;
         public int HoverHp => hoverHp;
         public int HoverMaxHp => hoverMaxHp;
@@ -138,16 +146,31 @@ namespace Verity.UI
             portrait.sprite = null;
             HideAttackDisplay();
             hpBarRoot.gameObject.SetActive(false);
-            emptyText.gameObject.SetActive(true);
-            emptyText.text = string.IsNullOrEmpty(label) ? "ПУСТО" : label;
+            if (hpText != null)
+            {
+                hpText.gameObject.SetActive(false);
+            }
+
+            if (hpIcon != null)
+            {
+                hpIcon.gameObject.SetActive(false);
+            }
+
+            lastShownHp = -1;
+            lastShownMaxHp = -1;
+            if (emptyIcon != null)
+            {
+                emptyIcon.gameObject.SetActive(true);
+            }
             badgeText.text = string.Empty;
             SetDimmed(false);
 
             hoverDefinition = null;
             hoverAffix = null;
+            SetHoverStatus(null);
             hoverLevel = 1;
             SetAffixIndicator(false);
-            SetStatusIcon(null);
+            SetStatusIcon(null, Color.white);
             hoverAttack = 0;
             hoverAttackInterval = 0f;
             if (tooltipView != null)
@@ -170,15 +193,19 @@ namespace Verity.UI
             SetAttackDisplay(instance.Attack);
             hpBarRoot.gameObject.SetActive(true);
             SetHp(instance.MaxHp, instance.MaxHp);
-            emptyText.gameObject.SetActive(false);
+            if (emptyIcon != null)
+            {
+                emptyIcon.gameObject.SetActive(false);
+            }
             badgeText.text = badge ?? string.Empty;
             SetDimmed(false);
 
             hoverDefinition = instance.Definition;
             hoverAffix = instance.Affix;
+            SetHoverStatus(null);
             hoverLevel = instance.Level;
             SetAffixIndicator(hoverAffix != null);
-            SetStatusIcon(null);
+            SetStatusIcon(null, Color.white);
             hoverHp = instance.MaxHp;
             hoverMaxHp = instance.MaxHp;
             hoverAttack = instance.Attack;
@@ -200,15 +227,19 @@ namespace Verity.UI
             SetAttackDisplay(unit.Attack);
             hpBarRoot.gameObject.SetActive(true);
             SetHp(unit.Hp, unit.MaxHp);
-            emptyText.gameObject.SetActive(false);
+            if (emptyIcon != null)
+            {
+                emptyIcon.gameObject.SetActive(false);
+            }
             badgeText.text = badge ?? string.Empty;
             SetDimmed(!unit.IsAlive);
 
             hoverDefinition = unit.Definition;
             hoverAffix = unit.Affix;
+            SetHoverStatus(null);
             hoverLevel = unit.Level;
             SetAffixIndicator(hoverAffix != null);
-            SetStatusIcon(null);
+            SetStatusIcon(null, Color.white);
             hoverHp = unit.Hp;
             hoverMaxHp = unit.MaxHp;
             hoverAttack = unit.Attack;
@@ -228,9 +259,10 @@ namespace Verity.UI
 
             hoverDefinition = unit.Definition;
             hoverAffix = unit.Affix;
+            SetHoverStatus(null);
             hoverLevel = unit.Level;
             SetAffixIndicator(hoverAffix != null);
-            SetStatusIcon(null);
+            SetStatusIcon(null, Color.white);
             hoverHp = unit.Hp;
             hoverMaxHp = unit.MaxHp;
             hoverAttack = unit.Attack;
@@ -282,6 +314,16 @@ namespace Verity.UI
             float fraction = maxHp > 0 ? Mathf.Clamp01((float)hp / maxHp) : 0f;
             hpFill.rectTransform.anchorMax = new Vector2(fraction, 1f);
             hpFill.color = hpFillColor;
+            if (hpText != null)
+            {
+                hpText.gameObject.SetActive(true);
+                hpText.text = hp.ToString();
+            }
+
+            if (hpIcon != null)
+            {
+                hpIcon.gameObject.SetActive(true);
+            }
         }
 
         public void SetHpColor(Color color)
@@ -299,20 +341,27 @@ namespace Verity.UI
             }
         }
 
-        public void SetStatusIcon(Sprite sprite)
+        public void SetHoverStatus(StatusEffect definition)
+        {
+            hoverStatus = definition;
+        }
+
+        public void SetStatusIcon(Sprite sprite, Color color)
         {
             if (statusIcon == null)
             {
                 return;
             }
 
-            if (statusIcon.sprite == sprite && statusIcon.enabled == (sprite != null))
+            bool show = sprite != null;
+            if (statusIcon.sprite == sprite && statusIcon.color == color && statusIcon.gameObject.activeSelf == show)
             {
                 return;
             }
 
             statusIcon.sprite = sprite;
-            statusIcon.enabled = sprite != null;
+            statusIcon.color = color;
+            statusIcon.gameObject.SetActive(show);
         }
 
         public void SetBadge(string badge)
@@ -327,6 +376,26 @@ namespace Verity.UI
         }
 
         public Color OutlineColor => outline != null ? outline.effectColor : Color.white;
+
+        public void SetBorderDefault()
+        {
+            SetOutline(defaultBorderColor);
+        }
+
+        public void SetBorderSelected()
+        {
+            SetOutline(selectedBorderColor);
+        }
+
+        public void SetBorderAssigned()
+        {
+            SetOutline(assignedBorderColor);
+        }
+
+        public void SetBorderDragHighlight()
+        {
+            SetOutline(dragHighlightColor);
+        }
 
         public void SetOutline(Color color)
         {

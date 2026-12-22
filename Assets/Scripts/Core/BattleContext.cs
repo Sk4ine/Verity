@@ -45,9 +45,9 @@ namespace Verity.Core
 
         public bool IsPoisonTick => simulation.IsPoisonTick;
 
-        public BattleUnit SpawnClone(BattleUnit owner, int maxHp)
+        public BattleUnit SpawnClone(BattleUnit owner, int maxHp, CloneEffectDefinition cloneDefinition = null)
         {
-            return simulation.SpawnClone(owner, maxHp);
+            return simulation.SpawnClone(owner, maxHp, cloneDefinition);
         }
 
         public BattleUnit FindDefaultTarget(BattleUnit unit)

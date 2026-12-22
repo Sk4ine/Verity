@@ -61,9 +61,9 @@ namespace Verity.Core
             Ability = isClone ? null : definition.Ability;
             MaxHp = Math.Max(1, maxHp);
             Hp = MaxHp;
-            Attack = isClone ? 0 : Math.Max(0, attack);
-            AttackInterval = isClone ? float.MaxValue : attackInterval;
-            NextAttackTime = isClone ? float.MaxValue : AttackInterval;
+            Attack = Math.Max(0, attack);
+            AttackInterval = attackInterval;
+            NextAttackTime = AttackInterval;
         }
 
         public bool IsStunnedAt(float time)
@@ -74,6 +74,11 @@ namespace Verity.Core
         public bool IsPoisonedAt(float time)
         {
             return HasStatus<PoisonEffect>(time);
+        }
+
+        public bool IsCloneMarkedAt(float time)
+        {
+            return HasStatus<CloneEffect>(time);
         }
 
         public bool HasStatus<T>(float time) where T : ActiveStatusEffect

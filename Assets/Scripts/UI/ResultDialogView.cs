@@ -16,6 +16,9 @@ namespace Verity.UI
         [SerializeField] private string lostSubtitleFormat = "Твоя стена пала в раунде {0}.";
         [SerializeField] private string finalSubtitleTextValue = "Ты разрушил все вражеские стены.";
 
+        private bool visibilityPending;
+        private bool desiredVisible;
+
         public event Action ButtonClicked;
 
         public void RaiseButtonClicked()
@@ -55,15 +58,32 @@ namespace Verity.UI
 
         public void Hide()
         {
-            if (root != null)
+            desiredVisible = false;
+            visibilityPending = true;
+        }
+
+        private void LateUpdate()
+        {
+            if (!visibilityPending)
             {
-                root.gameObject.SetActive(false);
+                return;
+            }
+
+            visibilityPending = false;
+            if (root != null && root.gameObject.activeSelf != desiredVisible)
+            {
+                root.gameObject.SetActive(desiredVisible);
             }
         }
 
         private void ShowGroup(GameObject activeGroup)
         {
-            root.gameObject.SetActive(true);
+            desiredVisible = true;
+            visibilityPending = true;
+            if (root != null && !root.gameObject.activeSelf)
+            {
+                root.gameObject.SetActive(true);
+            }
             SetGroupActive(winGroup, activeGroup == winGroup);
             SetGroupActive(finalGroup, activeGroup == finalGroup);
             SetGroupActive(lostGroup, activeGroup == lostGroup);

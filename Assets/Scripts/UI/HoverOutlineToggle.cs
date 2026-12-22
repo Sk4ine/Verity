@@ -8,6 +8,8 @@ namespace Verity.UI
         [SerializeField] private GameObject outlineObject;
         [SerializeField] private LeverAnimationNotifier leverNotifier;
 
+        private GameView gameView;
+
         private bool hovered;
         private bool pulling;
 
@@ -53,7 +55,13 @@ namespace Verity.UI
 
         private void RefreshOutline()
         {
-            SetOutlineVisible(hovered && !pulling);
+            if (gameView == null)
+            {
+                gameView = GetComponentInParent<GameView>();
+            }
+
+            bool affordable = gameView == null || gameView.CanAffordRoulette;
+            SetOutlineVisible(hovered && !pulling && affordable);
         }
 
         private void SetOutlineVisible(bool visible)

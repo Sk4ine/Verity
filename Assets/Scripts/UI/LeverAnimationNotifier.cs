@@ -5,6 +5,8 @@ namespace Verity.UI
 {
     public sealed class LeverAnimationNotifier : MonoBehaviour
     {
+        [SerializeField] private string pullTrigger = "Pull";
+
         private Animator animator;
 
         public event Action PullStarted;
@@ -31,6 +33,15 @@ namespace Verity.UI
         public void BeginPull()
         {
             PullStarted?.Invoke();
+            if (animator == null)
+            {
+                animator = GetComponent<Animator>();
+            }
+
+            if (animator != null && !string.IsNullOrEmpty(pullTrigger))
+            {
+                animator.SetTrigger(pullTrigger);
+            }
         }
 
         public void NotifyPullFinished()

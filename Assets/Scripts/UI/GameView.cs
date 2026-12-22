@@ -15,13 +15,11 @@ namespace Verity.UI
         [SerializeField] private UnitSlotView[] rosterSlots;
         [SerializeField] private Text rosterHeaderText;
         [SerializeField] private TMP_Text currencyText;
-        [SerializeField] private Button rouletteButton;
+        [SerializeField] private TMP_Text rouletteCostText;
+        [SerializeField] private TMP_Text upgradeCostText;
         [SerializeField] private Button startButton;
         [SerializeField] private AcquisitionDialogView acquisitionDialog;
         [SerializeField] private ResultDialogView resultDialog;
-        [SerializeField] private Color selectedBorderColor = new Color(1f, 217f / 255f, 61f / 255f);
-        [SerializeField] private Color assignedBorderColor = new Color(90f / 255f, 216f / 255f, 122f / 255f);
-        [SerializeField] private Color defaultBorderColor = new Color(65f / 255f, 53f / 255f, 89f / 255f);
         [SerializeField] private Color enemyHpColor = new Color(239f / 255f, 91f / 255f, 107f / 255f);
         [SerializeField] private VerityTooltipView tooltipView;
         [SerializeField] private RectTransform rosterPanelRoot;
@@ -34,7 +32,6 @@ namespace Verity.UI
         [SerializeField] private Button upgradeButton;
         [SerializeField] private RectTransform dragGhost;
         [SerializeField] private Image dragGhostImage;
-        [SerializeField] private Color dragHighlightColor = new Color(1f, 217f / 255f, 61f / 255f);
         [SerializeField] private UIPoolManager attackArrowPool;
         [SerializeField] private UIPoolManager floatingTextPool;
         [SerializeField] private Color playerAttackArrowColor = new Color(90f / 255f, 216f / 255f, 122f / 255f);
@@ -47,6 +44,7 @@ namespace Verity.UI
         [SerializeField] private float floatingLifetime = 1f;
         [SerializeField] private float floatingRiseDistance = 70f;
         [SerializeField] private float floatingStartOffsetY = 70f;
+        [SerializeField] private float floatingJitterStep = 28f;
         [SerializeField] private GameObject startButtonReadyObject;
         [SerializeField] private GameObject startButtonBattleObject;
         [SerializeField] private LeverAnimationNotifier leverAnimationNotifier;
@@ -54,10 +52,16 @@ namespace Verity.UI
         private bool shopOpen;
         private bool shopWasVisible;
         private bool pendingRouletteRoll;
+        private bool lastModalOpen;
+        private int lastCurrency;
+        private int lastRouletteCost;
+
+        public bool CanAffordRoulette => lastCurrency >= lastRouletteCost;
         private GamePhase lastPhase = GamePhase.Preparation;
         private int draggingRosterSlot = -1;
         private int hoveredLineupSlot = -1;
         private int hoveredRosterSlot = -1;
+        private int floatingSpawnCounter;
         private Color hoveredRosterPrevColor;
         private readonly AttackArrowView[] playerBoundArrows = new AttackArrowView[Lineup.SlotCount];
         private readonly AttackArrowView[] enemyBoundArrows = new AttackArrowView[Lineup.SlotCount];
@@ -165,10 +169,16 @@ namespace Verity.UI
 
             HideAllAttackArrows();
             HideAllFloatingTexts();
+            ApplyScreensNow();
         }
 
         public void OnRouletteButtonClicked()
         {
+            if (lastPhase != GamePhase.Preparation || lastModalOpen || !CanAffordRoulette)
+            {
+                return;
+            }
+
             if (leverAnimationNotifier == null)
             {
                 RouletteClicked?.Invoke();
@@ -386,7 +396,14 @@ namespace Verity.UI
             {
                 if (upgradeSlot != null)
                 {
-                    upgradeSlot.SetOutline(highlighted ? dragHighlightColor : defaultBorderColor);
+                    if (highlighted)
+                    {
+                        upgradeSlot.SetBorderDragHighlight();
+                    }
+                    else
+                    {
+                        upgradeSlot.SetBorderDefault();
+                    }
                 }
 
                 return;
@@ -398,7 +415,14 @@ namespace Verity.UI
                 return;
             }
 
-            prepViews[lineupSlot].SetOutline(highlighted ? dragHighlightColor : defaultBorderColor);
+            if (highlighted)
+            {
+                prepViews[lineupSlot].SetBorderDragHighlight();
+            }
+            else
+            {
+                prepViews[lineupSlot].SetBorderDefault();
+            }
         }
 
         private int FindRosterSlotAt(Vector2 screenPosition)
@@ -434,7 +458,7 @@ namespace Verity.UI
             if (highlighted)
             {
                 hoveredRosterPrevColor = rosterSlots[rosterSlot].OutlineColor;
-                rosterSlots[rosterSlot].SetOutline(dragHighlightColor);
+                rosterSlots[rosterSlot].SetBorderDragHighlight();
             }
             else
             {
@@ -447,7 +471,31 @@ namespace Verity.UI
             return lineupSlots != null && lineupSlots.Length > 0 ? lineupSlots : playerSlots;
         }
 
+        private bool screensApplyPending;
+
         private void ApplyScreens()
+        {
+            bool preparation = lastPhase == GamePhase.Preparation;
+            if (!preparation)
+            {
+                shopOpen = false;
+            }
+
+            screensApplyPending = true;
+        }
+
+        private void LateUpdate()
+        {
+            if (!screensApplyPending)
+            {
+                return;
+            }
+
+            screensApplyPending = false;
+            ApplyScreensNow();
+        }
+
+        private void ApplyScreensNow()
         {
             bool preparation = lastPhase == GamePhase.Preparation;
             if (!preparation)
@@ -522,23 +570,42 @@ namespace Verity.UI
                 }
 
                 bool selected = selectedRosterSlot.HasValue && selectedRosterSlot.Value == i;
-                Color border = selected
-                    ? selectedBorderColor
-                    : (lineupSlot >= 0 ? assignedBorderColor : defaultBorderColor);
-                rosterSlots[i].SetOutline(border);
+                if (selected)
+                {
+                    rosterSlots[i].SetBorderSelected();
+                }
+                else if (lineupSlot >= 0)
+                {
+                    rosterSlots[i].SetBorderAssigned();
+                }
+                else
+                {
+                    rosterSlots[i].SetBorderDefault();
+                }
                 rosterSlots[i].SetInteractable(phase == GamePhase.Preparation && !modalOpen);
             }
 
             ShowUpgradeSlot(controller, modalOpen);
 
             rosterHeaderText.text = "КОЛЛЕКЦИЯ " + state.Roster.Count + "/" + Roster.SlotCount;
+            lastCurrency = state.Currency;
+            lastRouletteCost = controller.RouletteCost;
+            lastModalOpen = modalOpen;
             if (currencyText != null)
             {
                 currencyText.text = state.Currency.ToString();
             }
 
-            rouletteButton.interactable = phase == GamePhase.Preparation && !modalOpen
-                                          && state.Currency >= controller.RouletteCost;
+            if (rouletteCostText != null)
+            {
+                rouletteCostText.text = controller.RouletteCost.ToString();
+            }
+
+            if (upgradeCostText != null)
+            {
+                upgradeCostText.text = controller.UpgradeCost.ToString();
+            }
+
             if (upgradeButton != null)
             {
                 upgradeButton.interactable = phase == GamePhase.Preparation && !modalOpen
@@ -617,7 +684,7 @@ namespace Verity.UI
                 upgradeSlot.ShowEmpty("");
             }
 
-            upgradeSlot.SetOutline(defaultBorderColor);
+            upgradeSlot.SetBorderDefault();
             upgradeSlot.SetInteractable(instance != null
                                         && controller.Phase == GamePhase.Preparation
                                         && !modalOpen);
@@ -639,7 +706,7 @@ namespace Verity.UI
             {
                 VerityInstance enemy = i < enemies.Count ? enemies[i] : null;
                 enemyPrepViews[i].ShowInstance(enemy, "");
-                enemyPrepViews[i].SetOutline(defaultBorderColor);
+                enemyPrepViews[i].SetBorderDefault();
                 enemyPrepViews[i].SetInteractable(false);
             }
 
@@ -655,7 +722,7 @@ namespace Verity.UI
                     playerPrepViews[i].ShowEmpty("");
                 }
 
-                playerPrepViews[i].SetOutline(defaultBorderColor);
+                playerPrepViews[i].SetBorderDefault();
                 playerPrepViews[i].SetInteractable(controller.Phase == GamePhase.Preparation && !modalOpen);
             }
         }
@@ -679,7 +746,7 @@ namespace Verity.UI
                     playerSlots[i].ShowEmpty("");
                 }
 
-                playerSlots[i].SetOutline(defaultBorderColor);
+                playerSlots[i].SetBorderDefault();
                 playerSlots[i].SetInteractable(false);
             }
 
@@ -696,7 +763,7 @@ namespace Verity.UI
                     enemySlots[i].ShowEmpty("");
                 }
 
-                enemySlots[i].SetOutline(defaultBorderColor);
+                enemySlots[i].SetBorderDefault();
                 enemySlots[i].SetInteractable(false);
             }
 
@@ -832,6 +899,9 @@ namespace Verity.UI
             }
 
             localPoint.y += floatingStartOffsetY;
+            int lane = floatingSpawnCounter % 3 - 1;
+            floatingSpawnCounter++;
+            localPoint.x += lane * floatingJitterStep;
             view.Show(localPoint, text, color, floatingLifetime, floatingRiseDistance);
         }
 
@@ -857,11 +927,11 @@ namespace Verity.UI
 
         private void UpdateBattleStatuses(BattleSimulation simulation)
         {
-            UpdateStatusesForSide(playerSlots, simulation.PlayerUnits, playerUnitBySlot, simulation.Time);
-            UpdateStatusesForSide(enemySlots, simulation.EnemyUnits, enemyUnitBySlot, simulation.Time);
+            UpdateStatusesForSide(playerSlots, playerUnitBySlot, simulation.Time);
+            UpdateStatusesForSide(enemySlots, enemyUnitBySlot, simulation.Time);
         }
 
-        private void UpdateStatusesForSide(UnitSlotView[] views, IReadOnlyList<BattleUnit> units, BattleUnit[] unitsBySlot, float time)
+        private void UpdateStatusesForSide(UnitSlotView[] views, BattleUnit[] unitsBySlot, float time)
         {
             for (int i = 0; i < views.Length; i++)
             {
@@ -873,44 +943,34 @@ namespace Verity.UI
 
                 string badge = "";
                 Sprite statusSprite = null;
+                Color statusColor = Color.white;
                 StunEffect stun = unit.GetActiveStatus<StunEffect>(time);
                 PoisonEffect poison = unit.GetActiveStatus<PoisonEffect>(time);
+                CloneEffect cloneEffect = unit.GetActiveStatus<CloneEffect>(time);
                 if (stun != null && stun.Definition != null)
                 {
-                    badge = stun.Definition.DisplayName;
                     statusSprite = stun.Definition.Icon;
+                    statusColor = stun.Definition.IconColor;
                 }
                 else if (poison != null && poison.Definition != null)
                 {
-                    badge = poison.Definition.DisplayName;
                     statusSprite = poison.Definition.Icon;
+                    statusColor = poison.Definition.IconColor;
                 }
-                else
+                else if (cloneEffect != null && cloneEffect.Definition != null)
                 {
-                    BattleUnit clone = FindAliveClone(units, unit);
-                    if (clone != null)
-                    {
-                        badge = "КЛОН " + clone.Hp + "/" + clone.MaxHp;
-                    }
+                    statusSprite = cloneEffect.Definition.Icon;
+                    statusColor = cloneEffect.Definition.IconColor;
                 }
 
                 views[i].SetBadge(badge);
-                views[i].SetStatusIcon(statusSprite);
+                views[i].SetStatusIcon(statusSprite, statusColor);
+                views[i].SetHoverStatus(stun != null && stun.Definition != null
+                    ? stun.Definition
+                    : poison != null && poison.Definition != null
+                        ? poison.Definition
+                        : cloneEffect != null ? cloneEffect.Definition : null);
             }
-        }
-
-        private static BattleUnit FindAliveClone(IReadOnlyList<BattleUnit> units, BattleUnit owner)
-        {
-            for (int i = 0; i < units.Count; i++)
-            {
-                BattleUnit unit = units[i];
-                if (unit.IsClone && unit.IsAlive && unit.CloneOwner == owner)
-                {
-                    return unit;
-                }
-            }
-
-            return null;
         }
 
         private static BattleUnit FindUnit(IReadOnlyList<BattleUnit> units, int slot)

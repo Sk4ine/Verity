@@ -16,3 +16,4 @@ MonoBehaviour:
   displayName: Poisoned
   description: 
   icon: {fileID: -4056399544659908611, guid: 05c91f3a7d8872a42afcd7dea2872e9c, type: 3}
+  iconColor: {r: 0.4627451, g: 0.8509804, b: 0.1882353, a: 1}

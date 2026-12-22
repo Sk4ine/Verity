@@ -7,6 +7,7 @@ namespace Verity.Core
     public sealed class BattleSimulation
     {
         private const float TieEpsilon = 1e-5f;
+        private const float CloneEffectDuration = 9999f;
 
         private readonly List<BattleUnit> playerUnits = new List<BattleUnit>();
         private readonly List<BattleUnit> enemyUnits = new List<BattleUnit>();
@@ -103,7 +104,7 @@ namespace Verity.Core
             return side == BattleSide.Player ? playerUnits : enemyUnits;
         }
 
-        public BattleUnit SpawnClone(BattleUnit owner, int maxHp)
+        public BattleUnit SpawnClone(BattleUnit owner, int maxHp, CloneEffectDefinition cloneDefinition = null)
         {
             if (IsFinished || owner == null || !owner.IsAlive || maxHp <= 0)
             {
@@ -111,8 +112,45 @@ namespace Verity.Core
             }
 
             List<BattleUnit> units = owner.Side == BattleSide.Player ? playerUnits : enemyUnits;
-            var clone = new BattleUnit(owner.Side, owner.Slot, owner.Definition, owner.Affix, owner.Level, 0, float.MaxValue, maxHp, true, owner);
+            int cloneSlot = -1;
+            for (int offset = -1; offset <= 1; offset += 2)
+            {
+                int candidate = owner.Slot + offset;
+                if (candidate < 0 || candidate >= Lineup.SlotCount)
+                {
+                    continue;
+                }
+
+                bool occupied = false;
+                for (int i = 0; i < units.Count; i++)
+                {
+                    if (units[i].IsAlive && units[i].Slot == candidate)
+                    {
+                        occupied = true;
+                        break;
+                    }
+                }
+
+                if (!occupied)
+                {
+                    cloneSlot = candidate;
+                    break;
+                }
+            }
+
+            if (cloneSlot < 0)
+            {
+                return null;
+            }
+
+            int cloneAttack = (int)Math.Round(owner.Attack * 0.5, MidpointRounding.AwayFromZero);
+            var clone = new BattleUnit(owner.Side, cloneSlot, owner.Definition, owner.Affix, owner.Level, cloneAttack, owner.AttackInterval, maxHp, true, owner);
             units.Add(clone);
+            if (cloneDefinition != null)
+            {
+                clone.AddStatus(new CloneEffect(cloneDefinition, owner, Time, CloneEffectDuration));
+            }
+
             return clone;
         }
 
@@ -255,7 +293,7 @@ namespace Verity.Core
             for (int i = 0; i < units.Count; i++)
             {
                 BattleUnit unit = units[i];
-                if (unit.IsClone || !unit.IsAlive)
+                if (!unit.IsAlive)
                 {
                     continue;
                 }
@@ -347,7 +385,7 @@ namespace Verity.Core
             for (int i = 0; i < playerUnits.Count; i++)
             {
                 BattleUnit unit = playerUnits[i];
-                if (unit.IsClone || !unit.IsAlive)
+                if (!unit.IsAlive)
                 {
                     continue;
                 }
@@ -369,7 +407,7 @@ namespace Verity.Core
             for (int i = 0; i < enemyUnits.Count; i++)
             {
                 BattleUnit unit = enemyUnits[i];
-                if (unit.IsClone || !unit.IsAlive)
+                if (!unit.IsAlive)
                 {
                     continue;
                 }

@@ -24,12 +24,15 @@ namespace Verity.UI
         [SerializeField] private VerityTooltipView tooltipView;
         [SerializeField] private Color accentColor = new Color(1f, 217f / 255f, 61f / 255f);
         [SerializeField] private Color mutedColor = new Color(169f / 255f, 155f / 255f, 196f / 255f);
-        [SerializeField] private Color defaultBorderColor = new Color(65f / 255f, 53f / 255f, 89f / 255f);
 
         public event Action TakeClicked;
         public event Action LeaveClicked;
         public event Action CancelClicked;
         public event Action<int> ReplaceSlotClicked;
+
+        private bool visibilityPending;
+        private bool desiredVisible;
+        private bool desiredReplaceMode;
 
         private void Awake()
         {
@@ -98,7 +101,12 @@ namespace Verity.UI
                 return;
             }
 
-            root.gameObject.SetActive(true);
+            desiredVisible = true;
+            visibilityPending = true;
+            if (root != null && !root.gameObject.activeSelf)
+            {
+                root.gameObject.SetActive(true);
+            }
 
             if (offer != null)
             {
@@ -124,16 +132,8 @@ namespace Verity.UI
             }
 
             bool replaceMode = phase == AcquisitionPhase.ChoosingReplacement;
-            replacementContainer.gameObject.SetActive(replaceMode);
-            if (offeringButtonsRoot != null)
-            {
-                offeringButtonsRoot.gameObject.SetActive(!replaceMode);
-            }
-
-            if (replacementButtonsRoot != null)
-            {
-                replacementButtonsRoot.gameObject.SetActive(replaceMode);
-            }
+            desiredReplaceMode = replaceMode;
+            visibilityPending = true;
 
             if (titleOfferingObject != null)
             {
@@ -158,7 +158,7 @@ namespace Verity.UI
                 {
                     VerityInstance existing = roster.Get(i);
                     slots[i].ShowInstance(existing, "");
-                    slots[i].SetOutline(defaultBorderColor);
+                    slots[i].SetBorderDefault();
                     slots[i].SetInteractable(true);
                 }
             }
@@ -173,9 +173,39 @@ namespace Verity.UI
 
         public void Hide()
         {
-            if (root != null)
+            desiredVisible = false;
+            visibilityPending = true;
+        }
+
+        private void LateUpdate()
+        {
+            if (!visibilityPending)
             {
-                root.gameObject.SetActive(false);
+                return;
+            }
+
+            visibilityPending = false;
+            if (root != null && root.gameObject.activeSelf != desiredVisible)
+            {
+                root.gameObject.SetActive(desiredVisible);
+            }
+
+            if (desiredVisible)
+            {
+                if (replacementContainer != null)
+                {
+                    replacementContainer.gameObject.SetActive(desiredReplaceMode);
+                }
+
+                if (offeringButtonsRoot != null)
+                {
+                    offeringButtonsRoot.gameObject.SetActive(!desiredReplaceMode);
+                }
+
+                if (replacementButtonsRoot != null)
+                {
+                    replacementButtonsRoot.gameObject.SetActive(desiredReplaceMode);
+                }
             }
         }
 

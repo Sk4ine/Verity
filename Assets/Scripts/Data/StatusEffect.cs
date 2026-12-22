@@ -8,11 +8,13 @@ namespace Verity.Data
         [SerializeField] private string displayName;
         [TextArea] [SerializeField] private string description;
         [SerializeField] private Sprite icon;
+        [SerializeField] private Color iconColor = Color.white;
 
         public string Id => string.IsNullOrWhiteSpace(id) ? name : id;
         public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? name : displayName;
         public string Description => description ?? string.Empty;
         public Sprite Icon => icon;
+        public Color IconColor => iconColor;
 
         protected virtual void OnValidate()
         {

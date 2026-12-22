@@ -85,6 +85,17 @@ namespace Verity.UI
                 description = string.IsNullOrEmpty(description) ? affixLine : description + "\n" + affixLine;
             }
 
+            if (owner.HoverStatus != null)
+            {
+                string statusLine = "Статус: " + owner.HoverStatus.DisplayName;
+                if (!string.IsNullOrWhiteSpace(owner.HoverStatus.Description))
+                {
+                    statusLine += " — " + owner.HoverStatus.Description;
+                }
+
+                description = string.IsNullOrEmpty(description) ? statusLine : description + "\n" + statusLine;
+            }
+
             descriptionText.text = description;
         }
 
