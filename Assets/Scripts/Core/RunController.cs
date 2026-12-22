@@ -26,8 +26,7 @@ namespace Verity.Core
         public BattleSimulation ActiveBattle { get; private set; }
         public int RouletteCost => catalog.RouletteCost;
         public int UpgradeCost => catalog.UpgradeCost;
-        public bool? LastBattlePlayerWon { get; private set; }
-        public bool LastBattleWasFinal { get; private set; }
+        public int? UpgradeTargetRosterSlot { get; private set; }
 
         public event Action Changed;
 
@@ -40,8 +39,7 @@ namespace Verity.Core
         }
 
         public bool CanStartBattle => Phase == GamePhase.Preparation
-                                      && Acquisition.Phase != AcquisitionPhase.Offering
-                                      && Acquisition.Phase != AcquisitionPhase.ChoosingReplacement
+                                      && !Acquisition.IsModalOpen
                                       && State.Lineup.HasAnyValid(State.Roster);
 
         public void StartNewRun()
@@ -50,8 +48,6 @@ namespace Verity.Core
             Acquisition = new AcquisitionFlow(State.Roster);
             UpgradeTargetRosterSlot = null;
             ActiveBattle = null;
-            LastBattlePlayerWon = null;
-            LastBattleWasFinal = false;
             CurrentEncounter = director.GenerateEncounter(State.CurrentRound, State);
             Phase = GamePhase.Preparation;
             RaiseChanged();
@@ -64,7 +60,7 @@ namespace Verity.Core
                 return null;
             }
 
-            if (Acquisition.Phase == AcquisitionPhase.Offering || Acquisition.Phase == AcquisitionPhase.ChoosingReplacement)
+            if (Acquisition.IsModalOpen)
             {
                 return null;
             }
@@ -84,8 +80,6 @@ namespace Verity.Core
 
             return rolled;
         }
-
-        public int? UpgradeTargetRosterSlot { get; private set; }
 
         public void SetUpgradeTarget(int rosterSlot)
         {
@@ -182,7 +176,7 @@ namespace Verity.Core
                 return;
             }
 
-            if (Acquisition.Phase != AcquisitionPhase.Offering && Acquisition.Phase != AcquisitionPhase.ChoosingReplacement)
+            if (!Acquisition.IsModalOpen)
             {
                 return;
             }
@@ -267,8 +261,6 @@ namespace Verity.Core
             VerityInstance[] playerInstances = State.Lineup.BuildPartialInstances(State.Roster);
             ActiveBattle = new BattleSimulation(playerInstances, CurrentEncounter.EnemyLineup, rng.Next());
             Phase = GamePhase.Battle;
-            LastBattlePlayerWon = null;
-            LastBattleWasFinal = CurrentEncounter.IsFinal;
             RaiseChanged();
             return ActiveBattle;
         }
@@ -283,33 +275,11 @@ namespace Verity.Core
             bool playerWon = winner == BattleSide.Player;
             if (playerWon)
             {
-                float multiplier = 1f + catalog.RoundRewardGrowthPerRound * Math.Max(0, State.CurrentRound - 1);
-                State.Currency += (int)Math.Round(catalog.RoundWinReward * multiplier);
+                State.Currency += CalculateRoundReward();
             }
 
-            LastBattlePlayerWon = playerWon;
-            LastBattleWasFinal = CurrentEncounter.IsFinal;
-
-            var playerIds = new List<string>();
-            for (int i = 0; i < ActiveBattle.PlayerUnits.Count; i++)
-            {
-                BattleUnit unit = ActiveBattle.PlayerUnits[i];
-                if (!unit.IsClone)
-                {
-                    playerIds.Add(unit.Definition.Id);
-                }
-            }
-
-            var enemyIds = new List<string>();
-            for (int i = 0; i < ActiveBattle.EnemyUnits.Count; i++)
-            {
-                BattleUnit unit = ActiveBattle.EnemyUnits[i];
-                if (!unit.IsClone)
-                {
-                    enemyIds.Add(unit.Definition.Id);
-                }
-            }
-
+            var playerIds = CollectUnitIds(ActiveBattle.PlayerUnits);
+            var enemyIds = CollectUnitIds(ActiveBattle.EnemyUnits);
             State.History.Add(new RoundRecord(State.CurrentRound, playerWon, playerIds, enemyIds));
 
             if (!playerWon)
@@ -337,11 +307,31 @@ namespace Verity.Core
 
             State.CurrentRound++;
             ActiveBattle = null;
-            LastBattlePlayerWon = null;
             Acquisition.Reset();
             CurrentEncounter = director.GenerateEncounter(State.CurrentRound, State);
             Phase = GamePhase.Preparation;
             RaiseChanged();
+        }
+
+        private int CalculateRoundReward()
+        {
+            float multiplier = 1f + catalog.RoundRewardGrowthPerRound * Math.Max(0, State.CurrentRound - 1);
+            return (int)Math.Round(catalog.RoundWinReward * multiplier);
+        }
+
+        private static List<string> CollectUnitIds(IReadOnlyList<BattleUnit> units)
+        {
+            var ids = new List<string>();
+            for (int i = 0; i < units.Count; i++)
+            {
+                BattleUnit unit = units[i];
+                if (!unit.IsClone)
+                {
+                    ids.Add(unit.Definition.Id);
+                }
+            }
+
+            return ids;
         }
 
         private void RaiseChanged()

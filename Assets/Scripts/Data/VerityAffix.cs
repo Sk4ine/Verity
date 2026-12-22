@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Verity.Data
 {
     [CreateAssetMenu(menuName = "Verity/Affix", fileName = "VerityAffix")]
-    public sealed class VerityAffix : ScriptableObject
+    public sealed class VerityAffix : ScriptableObject, IRouletteWeighted
     {
         [SerializeField] private string id;
         [SerializeField] private string displayName;

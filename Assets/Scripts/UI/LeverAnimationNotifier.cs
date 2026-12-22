@@ -19,29 +19,31 @@ namespace Verity.UI
 
         public void ResetPullAnimation()
         {
-            if (animator == null)
+            Animator pullAnimator = ResolveAnimator();
+            if (pullAnimator != null)
             {
-                animator = GetComponent<Animator>();
-            }
-
-            if (animator != null)
-            {
-                animator.Rebind();
+                pullAnimator.Rebind();
             }
         }
 
         public void BeginPull()
         {
             PullStarted?.Invoke();
+            Animator pullAnimator = ResolveAnimator();
+            if (pullAnimator != null && !string.IsNullOrEmpty(pullTrigger))
+            {
+                pullAnimator.SetTrigger(pullTrigger);
+            }
+        }
+
+        private Animator ResolveAnimator()
+        {
             if (animator == null)
             {
                 animator = GetComponent<Animator>();
             }
 
-            if (animator != null && !string.IsNullOrEmpty(pullTrigger))
-            {
-                animator.SetTrigger(pullTrigger);
-            }
+            return animator;
         }
 
         public void NotifyPullFinished()

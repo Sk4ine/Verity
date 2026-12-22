@@ -14,6 +14,9 @@ namespace Verity.Runtime
         private int? selectedRosterSlot;
         private bool initialized;
 
+        private bool CanInteractWithPreparation =>
+            controller.Phase == GamePhase.Preparation && !controller.Acquisition.IsModalOpen;
+
         private void Start()
         {
             Initialize();
@@ -102,7 +105,7 @@ namespace Verity.Runtime
 
         private void HandleRouletteClicked()
         {
-            if (controller.Phase != GamePhase.Preparation || IsAcquisitionModalOpen())
+            if (!CanInteractWithPreparation)
             {
                 return;
             }
@@ -114,7 +117,7 @@ namespace Verity.Runtime
 
         private void HandleUpgradeSlotClicked()
         {
-            if (controller.Phase != GamePhase.Preparation || IsAcquisitionModalOpen())
+            if (!CanInteractWithPreparation)
             {
                 return;
             }
@@ -124,7 +127,7 @@ namespace Verity.Runtime
 
         private void HandleUpgradeButtonClicked()
         {
-            if (controller.Phase != GamePhase.Preparation || IsAcquisitionModalOpen())
+            if (!CanInteractWithPreparation)
             {
                 return;
             }
@@ -145,7 +148,7 @@ namespace Verity.Runtime
 
         private void HandleLineupSlotClicked(int lineupSlot)
         {
-            if (controller.Phase != GamePhase.Preparation || IsAcquisitionModalOpen())
+            if (!CanInteractWithPreparation)
             {
                 return;
             }
@@ -166,7 +169,7 @@ namespace Verity.Runtime
 
         private void HandleRosterDroppedOnLineup(int rosterSlot, int lineupSlot)
         {
-            if (controller.Phase != GamePhase.Preparation || IsAcquisitionModalOpen())
+            if (!CanInteractWithPreparation)
             {
                 return;
             }
@@ -176,7 +179,7 @@ namespace Verity.Runtime
 
         private void HandleRosterDroppedOnUpgrade(int rosterSlot)
         {
-            if (controller.Phase != GamePhase.Preparation || IsAcquisitionModalOpen())
+            if (!CanInteractWithPreparation)
             {
                 return;
             }
@@ -186,7 +189,7 @@ namespace Verity.Runtime
 
         private void HandleRosterSlotDragMoved(int fromRosterSlot, int toRosterSlot)
         {
-            if (controller.Phase != GamePhase.Preparation || IsAcquisitionModalOpen())
+            if (!CanInteractWithPreparation)
             {
                 return;
             }
@@ -205,7 +208,7 @@ namespace Verity.Runtime
 
         private void HandleRosterSlotClicked(int rosterSlot)
         {
-            if (controller.Phase != GamePhase.Preparation || IsAcquisitionModalOpen())
+            if (!CanInteractWithPreparation)
             {
                 return;
             }
@@ -249,8 +252,7 @@ namespace Verity.Runtime
                 return;
             }
 
-            if (controller.Acquisition.Phase == AcquisitionPhase.Offering
-                || controller.Acquisition.Phase == AcquisitionPhase.ChoosingReplacement)
+            if (controller.Acquisition.IsModalOpen)
             {
                 controller.LeaveOffered();
                 controller.DismissResolvedOffer();
@@ -290,12 +292,6 @@ namespace Verity.Runtime
                 selectedRosterSlot = null;
                 controller.StartNewRun();
             }
-        }
-
-        private bool IsAcquisitionModalOpen()
-        {
-            return controller.Acquisition.Phase == AcquisitionPhase.Offering
-                   || controller.Acquisition.Phase == AcquisitionPhase.ChoosingReplacement;
         }
 
         private static VerityCatalog LoadCatalog()

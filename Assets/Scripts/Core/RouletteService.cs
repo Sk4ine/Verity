@@ -35,35 +35,7 @@ namespace Verity.Core
                 throw new ArgumentNullException(nameof(rng));
             }
 
-            List<VerityAffix> pool = catalog.GetAffixPool();
-            if (pool.Count == 0)
-            {
-                return null;
-            }
-
-            long totalWeight = 0;
-            for (int i = 0; i < pool.Count; i++)
-            {
-                totalWeight += pool[i].RouletteWeight;
-            }
-
-            if (totalWeight <= 0)
-            {
-                return null;
-            }
-
-            double pick = rng.NextDouble() * totalWeight;
-            double cumulative = 0;
-            for (int i = 0; i < pool.Count; i++)
-            {
-                cumulative += pool[i].RouletteWeight;
-                if (pick < cumulative)
-                {
-                    return pool[i];
-                }
-            }
-
-            return pool[pool.Count - 1];
+            return PickWeighted(catalog.GetAffixPool(), rng);
         }
 
         public static VerityDefinition Roll(VerityCatalog catalog, Random rng)
@@ -78,7 +50,11 @@ namespace Verity.Core
                 throw new ArgumentNullException(nameof(rng));
             }
 
-            List<VerityDefinition> pool = catalog.GetRoulettePool();
+            return PickWeighted(catalog.GetRoulettePool(), rng);
+        }
+
+        private static T PickWeighted<T>(IReadOnlyList<T> pool, Random rng) where T : class, IRouletteWeighted
+        {
             if (pool.Count == 0)
             {
                 return null;

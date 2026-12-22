@@ -15,34 +15,6 @@ namespace Verity.Core
             Clear();
         }
 
-        public int GetRosterSlot(int lineupSlot)
-        {
-            ValidateLineupSlot(lineupSlot);
-            return rosterSlots[lineupSlot];
-        }
-
-        public bool IsSlotAssigned(int lineupSlot)
-        {
-            return GetRosterSlot(lineupSlot) >= 0;
-        }
-
-        public int AssignedCount
-        {
-            get
-            {
-                int count = 0;
-                for (int i = 0; i < SlotCount; i++)
-                {
-                    if (rosterSlots[i] >= 0)
-                    {
-                        count++;
-                    }
-                }
-
-                return count;
-            }
-        }
-
         public int FindLineupSlotOf(int rosterSlot)
         {
             for (int i = 0; i < SlotCount; i++)
@@ -90,15 +62,6 @@ namespace Verity.Core
             rosterSlots[lineupSlot] = Empty;
         }
 
-        public void RemoveRosterSlot(int rosterSlot)
-        {
-            int lineupSlot = FindLineupSlotOf(rosterSlot);
-            if (lineupSlot >= 0)
-            {
-                rosterSlots[lineupSlot] = Empty;
-            }
-        }
-
         public void SwapRosterSlots(int first, int second)
         {
             if (first == second)
@@ -125,38 +88,6 @@ namespace Verity.Core
             {
                 rosterSlots[i] = Empty;
             }
-        }
-
-        public bool IsValid(Roster roster)
-        {
-            if (roster == null)
-            {
-                return false;
-            }
-
-            var seen = new bool[Roster.SlotCount];
-            for (int i = 0; i < SlotCount; i++)
-            {
-                int rosterSlot = rosterSlots[i];
-                if (rosterSlot < 0 || rosterSlot >= Roster.SlotCount)
-                {
-                    return false;
-                }
-
-                if (seen[rosterSlot])
-                {
-                    return false;
-                }
-
-                seen[rosterSlot] = true;
-
-                if (roster.Get(rosterSlot) == null)
-                {
-                    return false;
-                }
-            }
-
-            return true;
         }
 
         public bool HasAnyValid(Roster roster)
@@ -209,23 +140,6 @@ namespace Verity.Core
             }
 
             return roster.Get(rosterSlot);
-        }
-
-        public void PruneInvalid(Roster roster)
-        {
-            if (roster == null)
-            {
-                throw new ArgumentNullException(nameof(roster));
-            }
-
-            for (int i = 0; i < SlotCount; i++)
-            {
-                int rosterSlot = rosterSlots[i];
-                if (rosterSlot < 0 || rosterSlot >= Roster.SlotCount || roster.Get(rosterSlot) == null)
-                {
-                    rosterSlots[i] = Empty;
-                }
-            }
         }
 
         private static void ValidateLineupSlot(int lineupSlot)

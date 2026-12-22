@@ -1,5 +1,5 @@
 using System;
-using System.Globalization;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using Verity.Core;
@@ -13,10 +13,10 @@ namespace Verity.UI
         [SerializeField] private GameObject titleOfferingObject;
         [SerializeField] private GameObject titleReplacementObject;
         [SerializeField] private Image portrait;
-        [SerializeField] private Text nameText;
-        [SerializeField] private Text statsText;
-        [SerializeField] private Text descriptionText;
-        [SerializeField] private Text noteText;
+        [SerializeField] private TMP_Text nameText;
+        [SerializeField] private TMP_Text statsText;
+        [SerializeField] private TMP_Text descriptionText;
+        [SerializeField] private TMP_Text noteText;
         [SerializeField] private RectTransform replacementContainer;
         private UnitSlotView[] replacementSlots;
         [SerializeField] private RectTransform offeringButtonsRoot;
@@ -112,20 +112,12 @@ namespace Verity.UI
             {
                 portrait.enabled = true;
                 portrait.sprite = offer.Definition.Icon;
-                nameText.text = offer.Level > 1
-                    ? offer.Definition.DisplayName + " ур. " + offer.Level
-                    : offer.Definition.DisplayName;
-                statsText.text = FormatStats(offer);
+                nameText.text = VerityDisplay.NameWithLevel(offer.Definition, offer.Level);
+                statsText.text = VerityDisplay.Stats(offer.MaxHp, offer.MaxHp, offer.Attack, offer.AttackInterval);
                 string offerDescription = offer.Definition.Description;
                 if (offer.Affix != null)
                 {
-                    string affixLine = "Аффикс: " + offer.Affix.DisplayName;
-                    if (!string.IsNullOrWhiteSpace(offer.Affix.Description))
-                    {
-                        affixLine += " — " + offer.Affix.Description;
-                    }
-
-                    offerDescription = string.IsNullOrEmpty(offerDescription) ? affixLine : offerDescription + "\n" + affixLine;
+                    offerDescription = VerityDisplay.AppendLine(offerDescription, VerityDisplay.AffixLine(offer.Affix));
                 }
 
                 descriptionText.text = offerDescription;
@@ -133,7 +125,6 @@ namespace Verity.UI
 
             bool replaceMode = phase == AcquisitionPhase.ChoosingReplacement;
             desiredReplaceMode = replaceMode;
-            visibilityPending = true;
 
             if (titleOfferingObject != null)
             {
@@ -157,7 +148,7 @@ namespace Verity.UI
                 for (int i = 0; i < count; i++)
                 {
                     VerityInstance existing = roster.Get(i);
-                    slots[i].ShowInstance(existing, "");
+                    slots[i].ShowInstance(existing);
                     slots[i].SetBorderDefault();
                     slots[i].SetInteractable(true);
                 }
@@ -209,9 +200,5 @@ namespace Verity.UI
             }
         }
 
-        private static string FormatStats(VerityInstance instance)
-        {
-            return "HP " + instance.MaxHp + " | ATK " + instance.Attack + " | " + instance.AttackInterval.ToString("0.0", CultureInfo.InvariantCulture) + "s";
-        }
     }
 }

@@ -35,6 +35,7 @@ namespace Verity.Data
         {
             if (powerPerLevel < 0f) powerPerLevel = 0f;
         }
+
         public virtual void OnBattleStart(BattleContext context, BattleUnit self)
         {
         }

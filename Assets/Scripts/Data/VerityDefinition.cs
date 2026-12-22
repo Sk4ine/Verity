@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Verity.Data
 {
     [CreateAssetMenu(menuName = "Verity/Verity Definition", fileName = "VerityDefinition")]
-    public sealed class VerityDefinition : ScriptableObject
+    public sealed class VerityDefinition : ScriptableObject, IRouletteWeighted
     {
         [SerializeField] private string id;
         [SerializeField] private string displayName;

@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -16,8 +15,6 @@ namespace Verity.Data
         [SerializeField] [Min(0)] private int roundWinReward = 30;
         [SerializeField] [Min(0)] private float roundRewardGrowthPerRound = 0.1f;
 
-        public IReadOnlyList<VerityDefinition> Definitions => definitions;
-        public IReadOnlyList<VerityAffix> Affixes => affixes;
         public float AffixChance => Mathf.Clamp01(affixChance);
         public int StartingCurrency => Mathf.Max(0, startingCurrency);
         public int RouletteCost => Mathf.Max(0, rouletteCost);
@@ -27,46 +24,20 @@ namespace Verity.Data
 
         public List<VerityAffix> GetAffixPool()
         {
-            var pool = new List<VerityAffix>();
-            for (int i = 0; i < affixes.Count; i++)
-            {
-                VerityAffix candidate = affixes[i];
-                if (candidate != null && candidate.RouletteWeight > 0)
-                {
-                    pool.Add(candidate);
-                }
-            }
-
-            return pool;
-        }
-
-        public bool TryGetById(string id, out VerityDefinition definition)
-        {
-            definition = null;
-            if (string.IsNullOrWhiteSpace(id))
-            {
-                return false;
-            }
-
-            for (int i = 0; i < definitions.Count; i++)
-            {
-                VerityDefinition candidate = definitions[i];
-                if (candidate != null && string.Equals(candidate.Id, id, StringComparison.Ordinal))
-                {
-                    definition = candidate;
-                    return true;
-                }
-            }
-
-            return false;
+            return BuildWeightedPool(affixes);
         }
 
         public List<VerityDefinition> GetRoulettePool()
         {
-            var pool = new List<VerityDefinition>();
-            for (int i = 0; i < definitions.Count; i++)
+            return BuildWeightedPool(definitions);
+        }
+
+        private static List<T> BuildWeightedPool<T>(List<T> source) where T : class, IRouletteWeighted
+        {
+            var pool = new List<T>();
+            for (int i = 0; i < source.Count; i++)
             {
-                VerityDefinition candidate = definitions[i];
+                T candidate = source[i];
                 if (candidate != null && candidate.RouletteWeight > 0)
                 {
                     pool.Add(candidate);

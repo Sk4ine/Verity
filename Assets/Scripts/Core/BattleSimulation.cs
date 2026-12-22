@@ -112,32 +112,7 @@ namespace Verity.Core
             }
 
             List<BattleUnit> units = owner.Side == BattleSide.Player ? playerUnits : enemyUnits;
-            int cloneSlot = -1;
-            for (int offset = -1; offset <= 1; offset += 2)
-            {
-                int candidate = owner.Slot + offset;
-                if (candidate < 0 || candidate >= Lineup.SlotCount)
-                {
-                    continue;
-                }
-
-                bool occupied = false;
-                for (int i = 0; i < units.Count; i++)
-                {
-                    if (units[i].IsAlive && units[i].Slot == candidate)
-                    {
-                        occupied = true;
-                        break;
-                    }
-                }
-
-                if (!occupied)
-                {
-                    cloneSlot = candidate;
-                    break;
-                }
-            }
-
+            int cloneSlot = FindAdjacentFreeSlot(units, owner.Slot);
             if (cloneSlot < 0)
             {
                 return null;
@@ -327,6 +302,38 @@ namespace Verity.Core
             ApplyDamage(source, target, amount);
         }
 
+        private static int FindAdjacentFreeSlot(List<BattleUnit> units, int slot)
+        {
+            for (int offset = -1; offset <= 1; offset += 2)
+            {
+                int candidate = slot + offset;
+                if (candidate < 0 || candidate >= Lineup.SlotCount)
+                {
+                    continue;
+                }
+
+                if (!IsSlotOccupied(units, candidate))
+                {
+                    return candidate;
+                }
+            }
+
+            return -1;
+        }
+
+        private static bool IsSlotOccupied(List<BattleUnit> units, int slot)
+        {
+            for (int i = 0; i < units.Count; i++)
+            {
+                if (units[i].IsAlive && units[i].Slot == slot)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         private void CreateUnits(BattleSide side, IReadOnlyList<VerityInstance> lineup, List<BattleUnit> target)
         {
             for (int i = 0; i < lineup.Count; i++)
@@ -381,53 +388,35 @@ namespace Verity.Core
         {
             BattleUnit best = null;
             float bestTime = 0f;
-
-            for (int i = 0; i < playerUnits.Count; i++)
-            {
-                BattleUnit unit = playerUnits[i];
-                if (!unit.IsAlive)
-                {
-                    continue;
-                }
-
-                float effectiveTime = unit.StunExpiresAt > unit.NextAttackTime
-                    ? unit.StunExpiresAt
-                    : unit.NextAttackTime;
-
-                if (effectiveTime <= limitTime + TieEpsilon)
-                {
-                    if (best == null || effectiveTime < bestTime - TieEpsilon)
-                    {
-                        best = unit;
-                        bestTime = effectiveTime;
-                    }
-                }
-            }
-
-            for (int i = 0; i < enemyUnits.Count; i++)
-            {
-                BattleUnit unit = enemyUnits[i];
-                if (!unit.IsAlive)
-                {
-                    continue;
-                }
-
-                float effectiveTime = unit.StunExpiresAt > unit.NextAttackTime
-                    ? unit.StunExpiresAt
-                    : unit.NextAttackTime;
-
-                if (effectiveTime <= limitTime + TieEpsilon)
-                {
-                    if (best == null || effectiveTime < bestTime - TieEpsilon)
-                    {
-                        best = unit;
-                        bestTime = effectiveTime;
-                    }
-                }
-            }
-
+            PickNextAttacker(playerUnits, limitTime, ref best, ref bestTime);
+            PickNextAttacker(enemyUnits, limitTime, ref best, ref bestTime);
             fireTime = bestTime;
             return best;
+        }
+
+        private static void PickNextAttacker(List<BattleUnit> units, float limitTime, ref BattleUnit best, ref float bestTime)
+        {
+            for (int i = 0; i < units.Count; i++)
+            {
+                BattleUnit unit = units[i];
+                if (!unit.IsAlive)
+                {
+                    continue;
+                }
+
+                float effectiveTime = unit.StunExpiresAt > unit.NextAttackTime
+                    ? unit.StunExpiresAt
+                    : unit.NextAttackTime;
+
+                if (effectiveTime <= limitTime + TieEpsilon)
+                {
+                    if (best == null || effectiveTime < bestTime - TieEpsilon)
+                    {
+                        best = unit;
+                        bestTime = effectiveTime;
+                    }
+                }
+            }
         }
 
         private BattleUnit FindTarget(BattleUnit attacker)

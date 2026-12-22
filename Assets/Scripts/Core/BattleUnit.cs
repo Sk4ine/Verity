@@ -66,26 +66,6 @@ namespace Verity.Core
             NextAttackTime = AttackInterval;
         }
 
-        public bool IsStunnedAt(float time)
-        {
-            return HasStatus<StunEffect>(time);
-        }
-
-        public bool IsPoisonedAt(float time)
-        {
-            return HasStatus<PoisonEffect>(time);
-        }
-
-        public bool IsCloneMarkedAt(float time)
-        {
-            return HasStatus<CloneEffect>(time);
-        }
-
-        public bool HasStatus<T>(float time) where T : ActiveStatusEffect
-        {
-            return GetActiveStatus<T>(time) != null;
-        }
-
         public T GetStatus<T>() where T : ActiveStatusEffect
         {
             for (int i = 0; i < statusEffects.Count; i++)

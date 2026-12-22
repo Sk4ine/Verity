@@ -17,6 +17,7 @@ namespace Verity.Core
         private readonly Roster roster;
 
         public AcquisitionPhase Phase { get; private set; } = AcquisitionPhase.None;
+        public bool IsModalOpen => Phase == AcquisitionPhase.Offering || Phase == AcquisitionPhase.ChoosingReplacement;
         public VerityInstance Offer { get; private set; }
         public int PlacedSlot { get; private set; } = -1;
         public int ReplacedSlot { get; private set; } = -1;
@@ -76,7 +77,7 @@ namespace Verity.Core
 
         public void Leave()
         {
-            if (Phase != AcquisitionPhase.Offering && Phase != AcquisitionPhase.ChoosingReplacement)
+            if (!IsModalOpen)
             {
                 throw new InvalidOperationException("No active offer.");
             }

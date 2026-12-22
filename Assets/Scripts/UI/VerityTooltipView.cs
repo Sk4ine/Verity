@@ -1,4 +1,4 @@
-using System.Globalization;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,17 +7,16 @@ namespace Verity.UI
     public sealed class VerityTooltipView : MonoBehaviour
     {
         [SerializeField] private RectTransform root;
-        [SerializeField] private Text titleText;
-        [SerializeField] private Text statsText;
-        [SerializeField] private Text descriptionText;
+        [SerializeField] private TMP_Text titleText;
+        [SerializeField] private TMP_Text statsText;
+        [SerializeField] private TMP_Text descriptionText;
 
         private UnitSlotView owner;
-        private Canvas canvas;
         private RectTransform canvasRect;
 
         private void Awake()
         {
-            canvas = GetComponentInParent<Canvas>();
+            Canvas canvas = GetComponentInParent<Canvas>();
             if (canvas != null)
             {
                 canvasRect = (RectTransform)canvas.transform;
@@ -69,41 +68,20 @@ namespace Verity.UI
                 return;
             }
 
-            titleText.text = owner.HoverLevel > 1
-                ? owner.HoverDefinition.DisplayName + " ур. " + owner.HoverLevel
-                : owner.HoverDefinition.DisplayName;
-            statsText.text = FormatStats();
+            titleText.text = VerityDisplay.NameWithLevel(owner.HoverDefinition, owner.HoverLevel);
+            statsText.text = VerityDisplay.Stats(owner.HoverHp, owner.HoverMaxHp, owner.HoverAttack, owner.HoverAttackInterval);
             string description = owner.HoverDefinition.Description;
             if (owner.HoverAffix != null)
             {
-                string affixLine = "Аффикс: " + owner.HoverAffix.DisplayName;
-                if (!string.IsNullOrWhiteSpace(owner.HoverAffix.Description))
-                {
-                    affixLine += " — " + owner.HoverAffix.Description;
-                }
-
-                description = string.IsNullOrEmpty(description) ? affixLine : description + "\n" + affixLine;
+                description = VerityDisplay.AppendLine(description, VerityDisplay.AffixLine(owner.HoverAffix));
             }
 
             if (owner.HoverStatus != null)
             {
-                string statusLine = "Статус: " + owner.HoverStatus.DisplayName;
-                if (!string.IsNullOrWhiteSpace(owner.HoverStatus.Description))
-                {
-                    statusLine += " — " + owner.HoverStatus.Description;
-                }
-
-                description = string.IsNullOrEmpty(description) ? statusLine : description + "\n" + statusLine;
+                description = VerityDisplay.AppendLine(description, VerityDisplay.StatusLine(owner.HoverStatus));
             }
 
             descriptionText.text = description;
-        }
-
-        private string FormatStats()
-        {
-            return "HP " + owner.HoverHp + "/" + owner.HoverMaxHp
-                   + " | ATK " + owner.HoverAttack
-                   + " | " + owner.HoverAttackInterval.ToString("0.0", CultureInfo.InvariantCulture) + "s";
         }
 
         private void PositionAt(RectTransform slotRect)
