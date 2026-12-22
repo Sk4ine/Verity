@@ -3688,10 +3688,10 @@ RectTransform:
   - {fileID: 976856015}
   m_Father: {fileID: 1198421246}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0.0077209, y: -0.00050354004}
-  m_SizeDelta: {x: 2124.1, y: 976.21}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &800231975
 GameObject:
@@ -6911,10 +6911,10 @@ RectTransform:
   - {fileID: 1419646201}
   m_Father: {fileID: 1198421246}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0.0077209, y: -0.00050354004}
-  m_SizeDelta: {x: 2124.1, y: 976.21}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1468062875 stripped
 MonoBehaviour:
@@ -8762,7 +8762,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1954878043}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -1}
+  m_LocalPosition: {x: 0, y: 0, z: -0.99999994}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -8770,11 +8770,11 @@ RectTransform:
   - {fileID: 636597542}
   m_Father: {fileID: 795846855}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0.5}
-  m_AnchorMax: {x: 0, y: 0.5}
-  m_AnchoredPosition: {x: 2024.1001, y: 125.86763}
-  m_SizeDelta: {x: 100.0001, y: 724.4749}
-  m_Pivot: {x: 0, y: 0.5}
+  m_AnchorMin: {x: 1, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 125.867615}
+  m_SizeDelta: {x: 100, y: 724.4749}
+  m_Pivot: {x: 1, y: 0.5}
 --- !u!114 &1954878045
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9206,10 +9206,10 @@ RectTransform:
   - {fileID: 1194825288}
   m_Father: {fileID: 1198421246}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0.0077209, y: -0.00050354004}
-  m_SizeDelta: {x: 2124.1, y: 976.21}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &2129603299
 GameObject:
