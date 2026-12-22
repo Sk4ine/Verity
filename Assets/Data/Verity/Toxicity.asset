@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0f1a2b3c4d5e6f708192a3b4c5d6e01, type: 3}
+  m_Name: Toxicity
+  m_EditorClassIdentifier: Verity.Runtime::Verity.Data.VerityDefinition
+  id: Toxicity
+  displayName: Toxicity
+  description: 
+  color: {r: 0.08160395, g: 0.88699996, b: 0.2885667, a: 1}
+  icon: {fileID: 6862512949720960555, guid: 049d0939460114e43b0315997512f453, type: 3}
+  maxHp: 21
+  attack: 2
+  attackInterval: 1
+  rouletteWeight: 1
+  ability: {fileID: 11400000, guid: f0777c60d782e4147a4ae1e8e8e5c191, type: 2}
+  hpGrowthPerLevel: 0.15
+  attackGrowthPerLevel: 0.1
