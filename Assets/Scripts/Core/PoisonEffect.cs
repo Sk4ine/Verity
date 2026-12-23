@@ -14,6 +14,12 @@ namespace Verity.Core
 
         public int DamagePerSecond { get; internal set; }
 
+        internal override void RefreshFrom(BattleUnit source, float startTime, float duration, int damagePerSecond)
+        {
+            base.RefreshFrom(source, startTime, duration, damagePerSecond);
+            DamagePerSecond = damagePerSecond;
+        }
+
         public override void OnTick(BattleSimulation simulation, BattleUnit target, float deltaTime)
         {
             accumulator += DamagePerSecond * deltaTime;

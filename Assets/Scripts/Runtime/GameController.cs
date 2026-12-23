@@ -282,15 +282,17 @@ namespace Verity.Runtime
 
         private void HandleResultActionClicked()
         {
-            if (controller.Phase == GamePhase.Result)
+            switch (controller.Phase)
             {
-                selectedRosterSlot = null;
-                controller.ContinueToNextRound();
-            }
-            else if (controller.Phase == GamePhase.RunWon || controller.Phase == GamePhase.RunLost)
-            {
-                selectedRosterSlot = null;
-                controller.StartNewRun();
+                case GamePhase.Result:
+                    selectedRosterSlot = null;
+                    controller.ContinueToNextRound();
+                    break;
+                case GamePhase.RunWon:
+                case GamePhase.RunLost:
+                    selectedRosterSlot = null;
+                    controller.StartNewRun();
+                    break;
             }
         }
 

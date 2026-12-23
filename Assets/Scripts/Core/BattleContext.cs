@@ -33,14 +33,9 @@ namespace Verity.Core
             simulation.AbilityDamage(source, target, amount);
         }
 
-        public void Stun(BattleUnit target, StunEffectDefinition definition, float duration)
+        public void ApplyStatus(StatusEffect definition, BattleUnit source, BattleUnit target, float duration, int damagePerSecond = 0)
         {
-            simulation.Stun(target, definition, duration);
-        }
-
-        public void Poison(BattleUnit source, BattleUnit target, PoisonEffectDefinition definition, float duration, int damagePerSecond)
-        {
-            simulation.Poison(source, target, definition, duration, damagePerSecond);
+            simulation.ApplyStatus(definition, source, target, duration, damagePerSecond);
         }
 
         public bool IsPoisonTick => simulation.IsPoisonTick;

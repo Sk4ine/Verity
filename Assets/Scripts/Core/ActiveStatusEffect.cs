@@ -30,6 +30,12 @@ namespace Verity.Core
             }
         }
 
+        internal virtual void RefreshFrom(BattleUnit source, float startTime, float duration, int damagePerSecond)
+        {
+            Refresh(startTime, duration);
+            Source = source;
+        }
+
         public abstract void OnTick(BattleSimulation simulation, BattleUnit target, float deltaTime);
     }
 }

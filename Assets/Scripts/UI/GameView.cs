@@ -1,18 +1,19 @@
 using System;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using Verity.Core;
-using Verity.Data;
 
 namespace Verity.UI
 {
     public sealed class GameView : MonoBehaviour
     {
-        [SerializeField] private UnitSlotView[] enemySlots;
-        [SerializeField] private UnitSlotView[] playerSlots;
-        [SerializeField] private UnitSlotView[] rosterSlots;
+        [SerializeField] private BattleUIManager battleUI;
+        [SerializeField] private PrepUIManager prepUI;
+        [SerializeField] private ShopUIManager shopUI;
+        [SerializeField] private DragManager dragManager;
+        [SerializeField] private ScreenManager screenManager;
+
         [SerializeField] private TMP_Text rosterHeaderText;
         [SerializeField] private TMP_Text currencyText;
         [SerializeField] private TMP_Text rouletteCostText;
@@ -20,63 +21,23 @@ namespace Verity.UI
         [SerializeField] private Button startButton;
         [SerializeField] private AcquisitionDialogView acquisitionDialog;
         [SerializeField] private ResultDialogView resultDialog;
-        [SerializeField] private Color enemyHpColor = new Color(239f / 255f, 91f / 255f, 107f / 255f);
         [SerializeField] private VerityTooltipView tooltipView;
-        [SerializeField] private RectTransform rosterPanelRoot;
-        [SerializeField] private RectTransform prepScreenRoot;
-        [SerializeField] private RectTransform battleScreenRoot;
-        [SerializeField] private RectTransform rouletteShopScreenRoot;
-        [SerializeField] private UnitSlotView[] enemyPreviewSlots;
-        [SerializeField] private UnitSlotView[] lineupSlots;
-        [SerializeField] private UnitSlotView upgradeSlot;
-        [SerializeField] private Button upgradeButton;
-        [SerializeField] private RectTransform dragGhost;
-        [SerializeField] private Image dragGhostImage;
-        [SerializeField] private UIPoolManager attackArrowPool;
-        [SerializeField] private UIPoolManager floatingTextPool;
-        [SerializeField] private Color playerAttackArrowColor = new Color(90f / 255f, 216f / 255f, 122f / 255f);
-        [SerializeField] private Color enemyAttackArrowColor = new Color(239f / 255f, 91f / 255f, 107f / 255f);
-        [SerializeField] private float attackArrowSideOffset = 20f;
-        [SerializeField] private float attackArrowEdgeMargin = 6f;
-        [SerializeField] private Color floatingPlayerDamageColor = new Color(239f / 255f, 91f / 255f, 107f / 255f);
-        [SerializeField] private Color floatingEnemyDamageColor = new Color(1f, 217f / 255f, 61f / 255f);
-        [SerializeField] private Color floatingHealColor = new Color(90f / 255f, 216f / 255f, 122f / 255f);
-        [SerializeField] private float floatingLifetime = 1f;
-        [SerializeField] private float floatingRiseDistance = 70f;
-        [SerializeField] private float floatingStartOffsetY = 70f;
-        [SerializeField] private float floatingJitterStep = 28f;
-        [SerializeField] private GameObject startButtonReadyObject;
-        [SerializeField] private GameObject startButtonBattleObject;
-        [SerializeField] private LeverAnimationNotifier leverAnimationNotifier;
 
-        private bool shopOpen;
-        private bool shopWasVisible;
-        private bool pendingRouletteRoll;
         private bool lastModalOpen;
-        private bool screensApplyPending;
         private int lastCurrency;
         private int lastRouletteCost;
         private GamePhase lastPhase = GamePhase.Preparation;
-        private int draggingRosterSlot = -1;
-        private int hoveredLineupSlot = -1;
-        private int hoveredRosterSlot = -1;
-        private int floatingSpawnCounter;
-        private Color hoveredRosterPrevColor;
-        private readonly AttackArrowView[] playerBoundArrows = new AttackArrowView[Lineup.SlotCount];
-        private readonly AttackArrowView[] enemyBoundArrows = new AttackArrowView[Lineup.SlotCount];
-        private readonly BattleUnit[] playerUnitBySlot = new BattleUnit[Lineup.SlotCount];
-        private readonly BattleUnit[] enemyUnitBySlot = new BattleUnit[Lineup.SlotCount];
-        private readonly BattleUnit[] playerArrowTargets = new BattleUnit[Lineup.SlotCount];
-        private readonly BattleUnit[] enemyArrowTargets = new BattleUnit[Lineup.SlotCount];
 
         public AcquisitionDialogView AcquisitionDialog => acquisitionDialog;
+
+        public bool ShopOpen => screenManager != null && screenManager.ShopOpen;
+        public bool CanAffordRoulette => lastCurrency >= lastRouletteCost;
+        public GamePhase LastPhase => lastPhase;
+        public bool LastModalOpen => lastModalOpen;
 
         public event Action RouletteClicked;
         public event Action UpgradeSlotClicked;
         public event Action UpgradeButtonClicked;
-
-        public bool ShopOpen => shopOpen;
-        public bool CanAffordRoulette => lastCurrency >= lastRouletteCost;
         public event Action StartBattleClicked;
         public event Action<int> LineupSlotClicked;
         public event Action<int> RosterSlotClicked;
@@ -87,11 +48,6 @@ namespace Verity.UI
 
         private void Awake()
         {
-            if (leverAnimationNotifier != null)
-            {
-                leverAnimationNotifier.PullFinished += HandleLeverPullFinished;
-            }
-
             if (resultDialog != null)
             {
                 resultDialog.ButtonClicked += () => ResultActionClicked?.Invoke();
@@ -102,87 +58,55 @@ namespace Verity.UI
                 acquisitionDialog.SetTooltipView(tooltipView);
             }
 
-            InitializeSlots(enemySlots, true);
-            InitializeSlots(playerSlots, false);
-            InitializeSlots(enemyPreviewSlots, true);
-            InitializeSlots(lineupSlots, false, slot => slot.Clicked += index => LineupSlotClicked?.Invoke(index));
-            InitializeSlots(rosterSlots, false, slot =>
+            if (battleUI != null)
             {
-                slot.Clicked += index => RosterSlotClicked?.Invoke(index);
-                slot.DragStarted += HandleRosterDragStarted;
-                slot.DragMoved += HandleRosterDragMoved;
-                slot.DragEnded += HandleRosterDragEnded;
-            });
-
-            if (upgradeSlot != null)
-            {
-                upgradeSlot.SetSlotIndex(0);
-                upgradeSlot.SetTooltip(tooltipView);
-                upgradeSlot.Clicked += _ => UpgradeSlotClicked?.Invoke();
+                battleUI.Init(tooltipView);
+                battleUI.HideAllBattleUi();
             }
 
-            HideAllAttackArrows();
-            HideAllFloatingTexts();
-            ApplyScreensNow();
-        }
-
-        private void InitializeSlots(UnitSlotView[] slots, bool enemyStyle, Action<UnitSlotView> subscribe = null)
-        {
-            if (slots == null)
+            if (prepUI != null)
             {
-                return;
+                prepUI.Init(tooltipView);
+                prepUI.LineupSlotClicked += index => LineupSlotClicked?.Invoke(index);
+                prepUI.RosterSlotClicked += index => RosterSlotClicked?.Invoke(index);
             }
 
-            for (int i = 0; i < slots.Length; i++)
+            if (shopUI != null)
             {
-                UnitSlotView slot = slots[i];
-                if (slot == null)
-                {
-                    continue;
-                }
+                shopUI.Init(this, tooltipView);
+                shopUI.RouletteClicked += () => RouletteClicked?.Invoke();
+                shopUI.UpgradeSlotClicked += () => UpgradeSlotClicked?.Invoke();
+                shopUI.UpgradeButtonClicked += () => UpgradeButtonClicked?.Invoke();
+            }
 
-                slot.SetSlotIndex(i);
-                slot.SetTooltip(tooltipView);
-                if (enemyStyle)
-                {
-                    slot.SetHpColor(enemyHpColor);
-                }
+            if (dragManager != null)
+            {
+                dragManager.Init(this, tooltipView);
+                dragManager.DroppedOnLineup += (rosterSlot, lineupSlot) => RosterDroppedOnLineup?.Invoke(rosterSlot, lineupSlot);
+                dragManager.DroppedOnUpgrade += rosterSlot => RosterDroppedOnUpgrade?.Invoke(rosterSlot);
+                dragManager.DragMovedInRoster += (fromRosterSlot, toRosterSlot) => RosterSlotDragMoved?.Invoke(fromRosterSlot, toRosterSlot);
+            }
 
-                subscribe?.Invoke(slot);
+            if (screenManager != null)
+            {
+                screenManager.Init(this);
+                if (shopUI != null)
+                {
+                    screenManager.ShopHidden += shopUI.HandleShopHidden;
+                }
             }
         }
 
         public void OnRouletteButtonClicked()
         {
-            if (lastPhase != GamePhase.Preparation || lastModalOpen || !CanAffordRoulette)
+            if (shopUI != null)
             {
-                return;
+                shopUI.OnRouletteButtonClicked();
             }
-
-            if (leverAnimationNotifier == null)
+            else
             {
                 RouletteClicked?.Invoke();
-                return;
             }
-
-            if (pendingRouletteRoll)
-            {
-                return;
-            }
-
-            pendingRouletteRoll = true;
-            leverAnimationNotifier.BeginPull();
-        }
-
-        private void HandleLeverPullFinished()
-        {
-            if (!pendingRouletteRoll)
-            {
-                return;
-            }
-
-            pendingRouletteRoll = false;
-            RouletteClicked?.Invoke();
         }
 
         public void OnStartBattleButtonClicked()
@@ -192,313 +116,25 @@ namespace Verity.UI
 
         public void OnShopButtonClicked()
         {
-            shopOpen = true;
-            ApplyScreens();
+            if (screenManager != null)
+            {
+                screenManager.SetShopOpen(true);
+            }
         }
 
         public void OnBackToPrepButtonClicked()
         {
-            shopOpen = false;
-            ApplyScreens();
+            if (screenManager != null)
+            {
+                screenManager.SetShopOpen(false);
+            }
         }
 
         public void OnUpgradeButtonClicked()
         {
-            UpgradeButtonClicked?.Invoke();
-        }
-
-        private void HandleRosterDragStarted(UnitSlotView slot, Vector2 screenPosition)
-        {
-            if (lastPhase != GamePhase.Preparation || slot.HoverDefinition == null)
+            if (shopUI != null)
             {
-                return;
-            }
-
-            draggingRosterSlot = slot.SlotIndex;
-            hoveredLineupSlot = -1;
-
-            if (tooltipView != null)
-            {
-                tooltipView.Hide();
-            }
-
-            if (dragGhost != null)
-            {
-                if (dragGhostImage != null)
-                {
-                    dragGhostImage.sprite = slot.HoverDefinition.Icon;
-                    dragGhostImage.enabled = slot.HoverDefinition.Icon != null;
-                }
-
-                MoveDragGhost(screenPosition);
-                dragGhost.gameObject.SetActive(true);
-            }
-        }
-
-        private void HandleRosterDragMoved(UnitSlotView slot, Vector2 screenPosition)
-        {
-            if (draggingRosterSlot < 0)
-            {
-                return;
-            }
-
-            MoveDragGhost(screenPosition);
-            UpdateDragHighlight(screenPosition);
-        }
-
-        private void HandleRosterDragEnded(UnitSlotView slot, Vector2 screenPosition)
-        {
-            if (draggingRosterSlot < 0)
-            {
-                return;
-            }
-
-            UpdateDragHighlight(screenPosition);
-            int lineupSlot = hoveredLineupSlot;
-            int rosterSlot = draggingRosterSlot;
-            int targetRosterSlot = hoveredRosterSlot;
-            EndDrag();
-            if (targetRosterSlot >= 0 && targetRosterSlot != rosterSlot)
-            {
-                RosterSlotDragMoved?.Invoke(rosterSlot, targetRosterSlot);
-            }
-            else if (lineupSlot >= 0)
-            {
-                if (shopOpen)
-                {
-                    RosterDroppedOnUpgrade?.Invoke(rosterSlot);
-                }
-                else
-                {
-                    RosterDroppedOnLineup?.Invoke(rosterSlot, lineupSlot);
-                }
-            }
-        }
-
-        private void EndDrag()
-        {
-            draggingRosterSlot = -1;
-            if (hoveredLineupSlot >= 0)
-            {
-                SetLineupHighlight(hoveredLineupSlot, false);
-                hoveredLineupSlot = -1;
-            }
-
-            if (hoveredRosterSlot >= 0)
-            {
-                SetRosterHighlight(hoveredRosterSlot, false);
-                hoveredRosterSlot = -1;
-            }
-
-            if (dragGhost != null)
-            {
-                dragGhost.gameObject.SetActive(false);
-            }
-        }
-
-        private void MoveDragGhost(Vector2 screenPosition)
-        {
-            if (dragGhost == null)
-            {
-                return;
-            }
-
-            RectTransform parentRect = dragGhost.parent as RectTransform;
-            if (parentRect == null)
-            {
-                return;
-            }
-
-            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(parentRect, screenPosition, null, out Vector2 localPoint))
-            {
-                dragGhost.anchoredPosition = localPoint;
-            }
-        }
-
-        private void UpdateDragHighlight(Vector2 screenPosition)
-        {
-            int newHovered = FindLineupSlotAt(screenPosition);
-            if (newHovered != hoveredLineupSlot)
-            {
-                if (hoveredLineupSlot >= 0)
-                {
-                    SetLineupHighlight(hoveredLineupSlot, false);
-                }
-
-                hoveredLineupSlot = newHovered;
-                if (hoveredLineupSlot >= 0)
-                {
-                    SetLineupHighlight(hoveredLineupSlot, true);
-                }
-            }
-
-            int newHoveredRoster = FindRosterSlotAt(screenPosition);
-            if (newHoveredRoster != hoveredRosterSlot)
-            {
-                if (hoveredRosterSlot >= 0)
-                {
-                    SetRosterHighlight(hoveredRosterSlot, false);
-                }
-
-                hoveredRosterSlot = newHoveredRoster;
-                if (hoveredRosterSlot >= 0)
-                {
-                    SetRosterHighlight(hoveredRosterSlot, true);
-                }
-            }
-        }
-
-        private int FindLineupSlotAt(Vector2 screenPosition)
-        {
-            if (shopOpen)
-            {
-                return upgradeSlot != null
-                       && RectTransformUtility.RectangleContainsScreenPoint(upgradeSlot.Root, screenPosition, null)
-                    ? 0
-                    : -1;
-            }
-
-            UnitSlotView[] prepViews = GetPrepLineupViews();
-            for (int i = 0; i < prepViews.Length; i++)
-            {
-                if (prepViews[i] != null && RectTransformUtility.RectangleContainsScreenPoint(prepViews[i].Root, screenPosition, null))
-                {
-                    return i;
-                }
-            }
-
-            return -1;
-        }
-
-        private void SetLineupHighlight(int lineupSlot, bool highlighted)
-        {
-            if (shopOpen)
-            {
-                if (upgradeSlot != null)
-                {
-                    if (highlighted)
-                    {
-                        upgradeSlot.SetBorderDragHighlight();
-                    }
-                    else
-                    {
-                        upgradeSlot.SetBorderDefault();
-                    }
-                }
-
-                return;
-            }
-
-            UnitSlotView[] prepViews = GetPrepLineupViews();
-            if (lineupSlot < 0 || lineupSlot >= prepViews.Length || prepViews[lineupSlot] == null)
-            {
-                return;
-            }
-
-            if (highlighted)
-            {
-                prepViews[lineupSlot].SetBorderDragHighlight();
-            }
-            else
-            {
-                prepViews[lineupSlot].SetBorderDefault();
-            }
-        }
-
-        private int FindRosterSlotAt(Vector2 screenPosition)
-        {
-            if (rosterSlots == null)
-            {
-                return -1;
-            }
-
-            for (int i = 0; i < rosterSlots.Length; i++)
-            {
-                if (i == draggingRosterSlot || rosterSlots[i] == null)
-                {
-                    continue;
-                }
-
-                if (RectTransformUtility.RectangleContainsScreenPoint(rosterSlots[i].Root, screenPosition, null))
-                {
-                    return i;
-                }
-            }
-
-            return -1;
-        }
-
-        private void SetRosterHighlight(int rosterSlot, bool highlighted)
-        {
-            if (rosterSlots == null || rosterSlot < 0 || rosterSlot >= rosterSlots.Length || rosterSlots[rosterSlot] == null)
-            {
-                return;
-            }
-
-            if (highlighted)
-            {
-                hoveredRosterPrevColor = rosterSlots[rosterSlot].OutlineColor;
-                rosterSlots[rosterSlot].SetBorderDragHighlight();
-            }
-            else
-            {
-                rosterSlots[rosterSlot].SetOutline(hoveredRosterPrevColor);
-            }
-        }
-
-        private UnitSlotView[] GetPrepLineupViews()
-        {
-            return lineupSlots != null && lineupSlots.Length > 0 ? lineupSlots : playerSlots;
-        }
-
-        private void ApplyScreens()
-        {
-            screensApplyPending = true;
-        }
-
-        private void LateUpdate()
-        {
-            if (!screensApplyPending)
-            {
-                return;
-            }
-
-            screensApplyPending = false;
-            ApplyScreensNow();
-        }
-
-        private void ApplyScreensNow()
-        {
-            screensApplyPending = false;
-            bool preparation = lastPhase == GamePhase.Preparation;
-            if (!preparation)
-            {
-                shopOpen = false;
-            }
-
-            bool shopVisible = preparation && shopOpen;
-            if (shopWasVisible && !shopVisible)
-            {
-                pendingRouletteRoll = false;
-                if (leverAnimationNotifier != null)
-                {
-                    leverAnimationNotifier.ResetPullAnimation();
-                }
-            }
-
-            shopWasVisible = shopVisible;
-
-            SetScreenActive(prepScreenRoot, preparation && !shopOpen);
-            SetScreenActive(rouletteShopScreenRoot, preparation && shopOpen);
-            SetScreenActive(battleScreenRoot, !preparation);
-            SetScreenActive(rosterPanelRoot, preparation);
-        }
-
-        private static void SetScreenActive(RectTransform root, bool active)
-        {
-            if (root != null)
-            {
-                root.gameObject.SetActive(active);
+                shopUI.OnUpgradeButtonClicked();
             }
         }
 
@@ -510,7 +146,10 @@ namespace Verity.UI
             }
 
             lastPhase = controller.Phase;
-            ApplyScreens();
+            if (screenManager != null)
+            {
+                screenManager.ApplyScreens();
+            }
 
             GamePhase phase = controller.Phase;
             RunState state = controller.State;
@@ -521,45 +160,40 @@ namespace Verity.UI
 
             if (showingBattle)
             {
-                ShowBattleRows(controller.ActiveBattle);
+                if (battleUI != null)
+                {
+                    battleUI.ShowBattleRows(controller.ActiveBattle);
+                }
             }
             else
             {
-                ShowPreparationRows(controller, modalOpen);
+                if (battleUI != null)
+                {
+                    battleUI.HideAllBattleUi();
+                }
+
+                if (prepUI != null)
+                {
+                    prepUI.ShowPreparationRows(controller, modalOpen);
+                }
             }
 
-            for (int i = 0; i < rosterSlots.Length; i++)
+            if (prepUI != null)
             {
-                VerityInstance instance = state.Roster.Get(i);
-                int lineupSlot = state.Lineup.FindLineupSlotOf(i);
-                if (instance != null)
-                {
-                    rosterSlots[i].ShowInstance(instance);
-                }
-                else
-                {
-                    rosterSlots[i].ShowEmpty();
-                }
-
-                bool selected = selectedRosterSlot.HasValue && selectedRosterSlot.Value == i;
-                if (selected)
-                {
-                    rosterSlots[i].SetBorderSelected();
-                }
-                else if (lineupSlot >= 0)
-                {
-                    rosterSlots[i].SetBorderAssigned();
-                }
-                else
-                {
-                    rosterSlots[i].SetBorderDefault();
-                }
-                rosterSlots[i].SetInteractable(phase == GamePhase.Preparation && !modalOpen);
+                prepUI.ShowRoster(controller, selectedRosterSlot, modalOpen);
             }
 
-            ShowUpgradeSlot(controller, modalOpen);
+            if (shopUI != null)
+            {
+                shopUI.ShowUpgradeSlot(controller, modalOpen);
+                shopUI.RefreshUpgradeButton(controller, modalOpen);
+            }
 
-            rosterHeaderText.text = "КОЛЛЕКЦИЯ " + state.Roster.Count + "/" + Roster.SlotCount;
+            if (rosterHeaderText != null)
+            {
+                rosterHeaderText.text = "КОЛЛЕКЦИЯ " + state.Roster.Count + "/" + Roster.SlotCount;
+            }
+
             lastCurrency = state.Currency;
             lastRouletteCost = controller.RouletteCost;
             lastModalOpen = modalOpen;
@@ -578,380 +212,43 @@ namespace Verity.UI
                 upgradeCostText.text = controller.UpgradeCost.ToString();
             }
 
-            if (upgradeButton != null)
+            if (startButton != null)
             {
-                upgradeButton.interactable = phase == GamePhase.Preparation && !modalOpen
-                                             && controller.UpgradeTargetRosterSlot.HasValue
-                                             && state.Currency >= controller.UpgradeCost;
-            }
-            startButton.interactable = controller.CanStartBattle;
-            if (startButtonReadyObject != null)
-            {
-                startButtonReadyObject.SetActive(phase != GamePhase.Battle);
-            }
-
-            if (startButtonBattleObject != null)
-            {
-                startButtonBattleObject.SetActive(phase == GamePhase.Battle);
+                startButton.interactable = controller.CanStartBattle;
             }
 
             if (phase == GamePhase.Preparation && modalOpen)
             {
-                AcquisitionDialog.Show(controller.Acquisition.Phase, controller.Acquisition.Offer, state.Roster);
+                acquisitionDialog.Show(controller.Acquisition.Phase, controller.Acquisition.Offer, state.Roster);
             }
             else
             {
-                AcquisitionDialog.Hide();
+                acquisitionDialog.Hide();
             }
 
-            if (phase == GamePhase.Result)
+            switch (phase)
             {
-                resultDialog.ShowWin(state.CurrentRound);
-            }
-            else if (phase == GamePhase.RunWon)
-            {
-                resultDialog.ShowFinal();
-            }
-            else if (phase == GamePhase.RunLost)
-            {
-                resultDialog.ShowLost(state.CurrentRound);
-            }
-            else
-            {
-                resultDialog.Hide();
+                case GamePhase.Result:
+                    resultDialog.ShowWin(state.CurrentRound);
+                    break;
+                case GamePhase.RunWon:
+                    resultDialog.ShowFinal();
+                    break;
+                case GamePhase.RunLost:
+                    resultDialog.ShowLost(state.CurrentRound);
+                    break;
+                default:
+                    resultDialog.Hide();
+                    break;
             }
         }
 
-        public void UpdateBattle(BattleSimulation simulation, IReadOnlyList<BattleEvent> events)
+        public void UpdateBattle(BattleSimulation simulation, System.Collections.Generic.IReadOnlyList<BattleEvent> events)
         {
-            if (simulation == null)
+            if (battleUI != null)
             {
-                return;
+                battleUI.UpdateBattle(simulation, events);
             }
-
-            UpdateBattleHp(playerSlots, playerUnitBySlot);
-            UpdateBattleHp(enemySlots, enemyUnitBySlot);
-            UpdateBattleStatuses(simulation);
-            UpdateAttackArrows(simulation);
-            ShowBattleEvents(events);
-        }
-
-        private void ShowUpgradeSlot(RunController controller, bool modalOpen)
-        {
-            if (upgradeSlot == null)
-            {
-                return;
-            }
-
-            VerityInstance instance = controller.UpgradeTargetRosterSlot.HasValue
-                ? controller.State.Roster.Get(controller.UpgradeTargetRosterSlot.Value)
-                : null;
-            if (instance != null)
-            {
-                upgradeSlot.ShowInstance(instance);
-            }
-            else
-            {
-                upgradeSlot.ShowEmpty();
-            }
-
-            upgradeSlot.SetBorderDefault();
-            upgradeSlot.SetInteractable(instance != null
-                                        && controller.Phase == GamePhase.Preparation
-                                        && !modalOpen);
-        }
-
-        private void ShowPreparationRows(RunController controller, bool modalOpen)
-        {
-            HideAllAttackArrows();
-            HideAllFloatingTexts();
-            UnitSlotView[] enemyPrepViews = enemyPreviewSlots != null && enemyPreviewSlots.Length > 0
-                ? enemyPreviewSlots
-                : enemySlots;
-            UnitSlotView[] playerPrepViews = lineupSlots != null && lineupSlots.Length > 0
-                ? lineupSlots
-                : playerSlots;
-
-            IReadOnlyList<VerityInstance> enemies = controller.CurrentEncounter.EnemyLineup;
-            for (int i = 0; i < enemyPrepViews.Length; i++)
-            {
-                VerityInstance enemy = i < enemies.Count ? enemies[i] : null;
-                enemyPrepViews[i].ShowInstance(enemy);
-                enemyPrepViews[i].SetBorderDefault();
-                enemyPrepViews[i].SetInteractable(false);
-            }
-
-            for (int i = 0; i < playerPrepViews.Length; i++)
-            {
-                VerityInstance chosen = controller.State.Lineup.Resolve(i, controller.State.Roster);
-                if (chosen != null)
-                {
-                    playerPrepViews[i].ShowInstance(chosen);
-                }
-                else
-                {
-                    playerPrepViews[i].ShowEmpty();
-                }
-
-                playerPrepViews[i].SetBorderDefault();
-                playerPrepViews[i].SetInteractable(controller.Phase == GamePhase.Preparation && !modalOpen);
-            }
-        }
-
-        private void ShowBattleRows(BattleSimulation simulation)
-        {
-            HideAllAttackArrows();
-            Array.Clear(playerUnitBySlot, 0, playerUnitBySlot.Length);
-            Array.Clear(enemyUnitBySlot, 0, enemyUnitBySlot.Length);
-
-            for (int i = 0; i < playerSlots.Length; i++)
-            {
-                BattleUnit unit = FindUnit(simulation.PlayerUnits, i);
-                if (i < playerUnitBySlot.Length) playerUnitBySlot[i] = unit;
-                if (unit != null)
-                {
-                    playerSlots[i].ShowBattleUnit(unit);
-                }
-                else
-                {
-                    playerSlots[i].ShowEmpty();
-                }
-
-                playerSlots[i].SetBorderDefault();
-                playerSlots[i].SetInteractable(false);
-            }
-
-            for (int i = 0; i < enemySlots.Length; i++)
-            {
-                BattleUnit unit = FindUnit(simulation.EnemyUnits, i);
-                if (i < enemyUnitBySlot.Length) enemyUnitBySlot[i] = unit;
-                if (unit != null)
-                {
-                    enemySlots[i].ShowBattleUnit(unit);
-                }
-                else
-                {
-                    enemySlots[i].ShowEmpty();
-                }
-
-                enemySlots[i].SetBorderDefault();
-                enemySlots[i].SetInteractable(false);
-            }
-
-            UpdateAttackArrows(simulation);
-        }
-
-        private void UpdateAttackArrows(BattleSimulation simulation)
-        {
-            UpdateAttackArrowsForSide(playerBoundArrows, playerArrowTargets, playerUnitBySlot, playerSlots, enemySlots, simulation, playerAttackArrowColor, attackArrowSideOffset);
-            UpdateAttackArrowsForSide(enemyBoundArrows, enemyArrowTargets, enemyUnitBySlot, enemySlots, playerSlots, simulation, enemyAttackArrowColor, -attackArrowSideOffset);
-        }
-
-        private void UpdateAttackArrowsForSide(AttackArrowView[] boundArrows, BattleUnit[] cachedTargets, BattleUnit[] unitsBySlot, UnitSlotView[] ownSlots, UnitSlotView[] opponentSlots, BattleSimulation simulation, Color color, float sideOffset)
-        {
-            for (int i = 0; i < boundArrows.Length; i++)
-            {
-                BattleUnit unit = i < unitsBySlot.Length ? unitsBySlot[i] : null;
-                BattleUnit target = null;
-                if (unit != null && unit.IsAlive && !simulation.IsFinished)
-                {
-                    target = cachedTargets[i];
-                    if (target == null || !target.IsAlive)
-                    {
-                        target = simulation.FindTargetFor(unit);
-                        cachedTargets[i] = target;
-                    }
-                }
-                else
-                {
-                    cachedTargets[i] = null;
-                }
-
-                bool hasTarget = target != null && target.Slot >= 0 && target.Slot < opponentSlots.Length && opponentSlots[target.Slot] != null;
-                if (!hasTarget)
-                {
-                    ReleaseBoundArrow(boundArrows, i);
-                    continue;
-                }
-
-                if (boundArrows[i] == null)
-                {
-                    if (attackArrowPool == null || !attackArrowPool.TryAcquire(out AttackArrowView acquired))
-                    {
-                        continue;
-                    }
-
-                    boundArrows[i] = acquired;
-                }
-
-                boundArrows[i].ShowBetween(ownSlots[i].Root, opponentSlots[target.Slot].Root, color, sideOffset, attackArrowEdgeMargin);
-            }
-        }
-
-        private void ReleaseBoundArrow(AttackArrowView[] boundArrows, int slot)
-        {
-            AttackArrowView arrow = boundArrows[slot];
-            if (arrow == null)
-            {
-                return;
-            }
-
-            boundArrows[slot] = null;
-            if (attackArrowPool != null)
-            {
-                attackArrowPool.Release(arrow);
-            }
-            else
-            {
-                arrow.Hide();
-            }
-        }
-
-        private void HideAllAttackArrows()
-        {
-            ReleaseAllBoundArrows(playerBoundArrows);
-            ReleaseAllBoundArrows(enemyBoundArrows);
-            Array.Clear(playerArrowTargets, 0, playerArrowTargets.Length);
-            Array.Clear(enemyArrowTargets, 0, enemyArrowTargets.Length);
-        }
-
-        private void ReleaseAllBoundArrows(AttackArrowView[] boundArrows)
-        {
-            for (int i = 0; i < boundArrows.Length; i++)
-            {
-                ReleaseBoundArrow(boundArrows, i);
-            }
-        }
-
-        private void ShowBattleEvents(IReadOnlyList<BattleEvent> events)
-        {
-            if (events == null)
-            {
-                return;
-            }
-
-            for (int i = 0; i < events.Count; i++)
-            {
-                BattleEvent battleEvent = events[i];
-                if (battleEvent.Type == BattleEventType.Attack && battleEvent.Amount > 0)
-                {
-                    UnitSlotView[] targetSlots = battleEvent.TargetSide == BattleSide.Player ? playerSlots : enemySlots;
-                    Color color = battleEvent.TargetSide == BattleSide.Player ? floatingPlayerDamageColor : floatingEnemyDamageColor;
-                    ShowFloatingNumber(targetSlots, battleEvent.TargetSlot, "-" + battleEvent.Amount, color);
-                }
-                else if (battleEvent.Type == BattleEventType.Heal && battleEvent.Amount > 0)
-                {
-                    UnitSlotView[] targetSlots = battleEvent.Side == BattleSide.Player ? playerSlots : enemySlots;
-                    ShowFloatingNumber(targetSlots, battleEvent.Slot, "+" + battleEvent.Amount, floatingHealColor);
-                }
-            }
-        }
-
-        private void ShowFloatingNumber(UnitSlotView[] slots, int slotIndex, string text, Color color)
-        {
-            if (slots == null || slotIndex < 0 || slotIndex >= slots.Length || slots[slotIndex] == null || floatingTextPool == null)
-            {
-                return;
-            }
-
-            if (!floatingTextPool.TryAcquire(out FloatingNumberView view))
-            {
-                return;
-            }
-
-            RectTransform parentRect = view.Root.parent as RectTransform;
-            Vector2 screenPoint = parentRect != null
-                ? RectTransformUtility.WorldToScreenPoint(null, slots[slotIndex].Root.position)
-                : Vector2.zero;
-            if (parentRect == null || !RectTransformUtility.ScreenPointToLocalPointInRectangle(parentRect, screenPoint, null, out Vector2 localPoint))
-            {
-                floatingTextPool.Release(view);
-                return;
-            }
-
-            localPoint.y += floatingStartOffsetY;
-            int lane = floatingSpawnCounter % 3 - 1;
-            floatingSpawnCounter++;
-            localPoint.x += lane * floatingJitterStep;
-            view.Show(localPoint, text, color, floatingLifetime, floatingRiseDistance);
-        }
-
-        private void HideAllFloatingTexts()
-        {
-            if (floatingTextPool != null)
-            {
-                floatingTextPool.HideAll();
-            }
-        }
-
-        private void UpdateBattleHp(UnitSlotView[] views, BattleUnit[] unitsBySlot)
-        {
-            for (int i = 0; i < views.Length; i++)
-            {
-                BattleUnit unit = i < unitsBySlot.Length ? unitsBySlot[i] : null;
-                if (unit != null)
-                {
-                    views[i].UpdateBattleHp(unit);
-                }
-            }
-        }
-
-        private void UpdateBattleStatuses(BattleSimulation simulation)
-        {
-            UpdateStatusesForSide(playerSlots, playerUnitBySlot, simulation.Time);
-            UpdateStatusesForSide(enemySlots, enemyUnitBySlot, simulation.Time);
-        }
-
-        private void UpdateStatusesForSide(UnitSlotView[] views, BattleUnit[] unitsBySlot, float time)
-        {
-            for (int i = 0; i < views.Length; i++)
-            {
-                BattleUnit unit = i < unitsBySlot.Length ? unitsBySlot[i] : null;
-                if (unit == null)
-                {
-                    continue;
-                }
-
-                StatusEffect status = ResolveActiveStatus(unit, time);
-                views[i].SetStatusIcon(status != null ? status.Icon : null, status != null ? status.IconColor : Color.white);
-                views[i].SetHoverStatus(status);
-            }
-        }
-
-        private static StatusEffect ResolveActiveStatus(BattleUnit unit, float time)
-        {
-            StunEffect stun = unit.GetActiveStatus<StunEffect>(time);
-            if (stun != null && stun.Definition != null)
-            {
-                return stun.Definition;
-            }
-
-            PoisonEffect poison = unit.GetActiveStatus<PoisonEffect>(time);
-            if (poison != null && poison.Definition != null)
-            {
-                return poison.Definition;
-            }
-
-            CloneEffect cloneEffect = unit.GetActiveStatus<CloneEffect>(time);
-            if (cloneEffect != null && cloneEffect.Definition != null)
-            {
-                return cloneEffect.Definition;
-            }
-
-            return null;
-        }
-
-        private static BattleUnit FindUnit(IReadOnlyList<BattleUnit> units, int slot)
-        {
-            for (int i = 0; i < units.Count; i++)
-            {
-                if (units[i].Slot == slot)
-                {
-                    return units[i];
-                }
-            }
-
-            return null;
         }
     }
 }

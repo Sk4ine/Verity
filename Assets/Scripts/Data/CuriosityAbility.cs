@@ -14,7 +14,7 @@ namespace Verity.Data
         public override BattleUnit SelectTarget(BattleContext context, BattleUnit self, IReadOnlyList<BattleUnit> opponents)
         {
             State state = self.GetAbilityState<State>();
-            if (state.Target != null && state.Target.IsAlive && !state.Target.IsClone)
+            if (state.Target != null && state.Target.IsAlive)
             {
                 return state.Target;
             }

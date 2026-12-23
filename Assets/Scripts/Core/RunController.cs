@@ -325,10 +325,7 @@ namespace Verity.Core
             for (int i = 0; i < units.Count; i++)
             {
                 BattleUnit unit = units[i];
-                if (!unit.IsClone)
-                {
-                    ids.Add(unit.Definition.Id);
-                }
+                ids.Add(unit.Definition.Id);
             }
 
             return ids;

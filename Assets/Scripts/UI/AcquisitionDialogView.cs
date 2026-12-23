@@ -10,8 +10,6 @@ namespace Verity.UI
     public sealed class AcquisitionDialogView : MonoBehaviour
     {
         [SerializeField] private RectTransform root;
-        [SerializeField] private GameObject titleOfferingObject;
-        [SerializeField] private GameObject titleReplacementObject;
         [SerializeField] private Image portrait;
         [SerializeField] private TMP_Text nameText;
         [SerializeField] private TMP_Text statsText;
@@ -125,16 +123,6 @@ namespace Verity.UI
 
             bool replaceMode = phase == AcquisitionPhase.ChoosingReplacement;
             desiredReplaceMode = replaceMode;
-
-            if (titleOfferingObject != null)
-            {
-                titleOfferingObject.SetActive(!replaceMode);
-            }
-
-            if (titleReplacementObject != null)
-            {
-                titleReplacementObject.SetActive(replaceMode);
-            }
 
             if (replaceMode)
             {

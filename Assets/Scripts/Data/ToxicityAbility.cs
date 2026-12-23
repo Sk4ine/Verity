@@ -15,12 +15,12 @@ namespace Verity.Data
 
         public override void OnDealDamage(BattleContext context, BattleUnit self, BattleUnit target, int damageDealt)
         {
-            if (damageDealt <= 0 || target == null || target.IsClone || context.IsPoisonTick)
+            if (damageDealt <= 0 || target == null || context.IsPoisonTick)
             {
                 return;
             }
 
-            context.Poison(self, target, poisonEffect, ScaleDuration(poisonDuration, self), ScalePower(poisonDamagePerSecond, self));
+            context.ApplyStatus(poisonEffect, self, target, ScaleDuration(poisonDuration, self), ScalePower(poisonDamagePerSecond, self));
         }
     }
 }

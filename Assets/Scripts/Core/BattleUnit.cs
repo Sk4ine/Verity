@@ -92,6 +92,20 @@ namespace Verity.Core
             return null;
         }
 
+        public ActiveStatusEffect GetActiveStatus(StatusEffect definition, float time)
+        {
+            for (int i = 0; i < statusEffects.Count; i++)
+            {
+                ActiveStatusEffect effect = statusEffects[i];
+                if (effect.Definition == definition && effect.IsActiveAt(time))
+                {
+                    return effect;
+                }
+            }
+
+            return null;
+        }
+
         internal void AddStatus(ActiveStatusEffect effect)
         {
             if (effect != null)

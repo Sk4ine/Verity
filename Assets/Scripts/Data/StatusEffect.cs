@@ -1,4 +1,5 @@
 using UnityEngine;
+using Verity.Core;
 
 namespace Verity.Data
 {
@@ -15,6 +16,8 @@ namespace Verity.Data
         public string Description => description ?? string.Empty;
         public Sprite Icon => icon;
         public Color IconColor => iconColor;
+
+        public abstract ActiveStatusEffect CreateRuntime(BattleUnit source, float startTime, float duration, int damagePerSecond);
 
         protected virtual void OnValidate()
         {

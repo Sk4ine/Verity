@@ -39,7 +39,7 @@ namespace Verity.Data
             for (int i = 0; i < allies.Count; i++)
             {
                 BattleUnit ally = allies[i];
-                if (!ally.IsAlive || ally.IsClone)
+                if (!ally.IsAlive)
                 {
                     continue;
                 }

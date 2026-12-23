@@ -1176,6 +1176,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 1685597693272673464, guid: e9319424f0e38bd4894dedc8208936ef, type: 3}
   m_PrefabInstance: {fileID: 226367838}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &245505994 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 497652591572825944, guid: 8db8a9f2e351b3d409f996cf7e6d95ee, type: 3}
+  m_PrefabInstance: {fileID: 1835084162}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1 &285068866
 GameObject:
   m_ObjectHideFlags: 0
@@ -1341,85 +1352,6 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
---- !u!1 &386793979
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 386793980}
-  - component: {fileID: 386793982}
-  - component: {fileID: 386793981}
-  m_Layer: 5
-  m_Name: Vs
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &386793980
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 386793979}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1194825288}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 120, y: 28}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &386793981
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 386793979}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.8509804, b: 0.23921569, a: 1}
-  m_RaycastTarget: 0
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 26
-    m_FontStyle: 1
-    m_BestFit: 0
-    m_MinSize: 10
-    m_MaxSize: 40
-    m_Alignment: 4
-    m_AlignByGeometry: 0
-    m_RichText: 1
-    m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
-    m_LineSpacing: 1
-  m_Text: VS
---- !u!222 &386793982
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 386793979}
-  m_CullTransparentMesh: 1
 --- !u!1 &388518134
 GameObject:
   m_ObjectHideFlags: 0
@@ -2635,85 +2567,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 636597541}
   m_CullTransparentMesh: 1
---- !u!1 &639973691
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 639973692}
-  - component: {fileID: 639973694}
-  - component: {fileID: 639973693}
-  m_Layer: 5
-  m_Name: EnemyLabel
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &639973692
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 639973691}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1194825288}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 1}
-  m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: -4}
-  m_SizeDelta: {x: 700, y: 24}
-  m_Pivot: {x: 0.5, y: 1}
---- !u!114 &639973693
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 639973691}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
-  m_Material: {fileID: 0}
-  m_Color: {r: 0.6627451, g: 0.60784316, b: 0.76862746, a: 1}
-  m_RaycastTarget: 0
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 16
-    m_FontStyle: 1
-    m_BestFit: 0
-    m_MinSize: 10
-    m_MaxSize: 40
-    m_Alignment: 4
-    m_AlignByGeometry: 0
-    m_RichText: 1
-    m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
-    m_LineSpacing: 1
-  m_Text: "\u0421\u0422\u0415\u041D\u0410 \u041F\u0420\u041E\u0422\u0418\u0412\u041D\u0418\u041A\u0410"
---- !u!222 &639973694
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 639973691}
-  m_CullTransparentMesh: 1
 --- !u!1 &646165321
 GameObject:
   m_ObjectHideFlags: 0
@@ -3661,6 +3514,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 795846855}
+  - component: {fileID: 795846856}
   m_Layer: 5
   m_Name: ShopScreen
   m_TagString: Untagged
@@ -3693,6 +3547,21 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &795846856
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 795846854}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05e363d7e2ff6b74f9f8f3e1815da3b9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Verity.Runtime::Verity.UI.ShopUIManager
+  upgradeSlot: {fileID: 90181476}
+  upgradeButton: {fileID: 800231977}
+  leverAnimationNotifier: {fileID: 1275042935}
 --- !u!1 &800231975
 GameObject:
   m_ObjectHideFlags: 0
@@ -4775,85 +4644,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1027122992}
   m_CullTransparentMesh: 1
---- !u!1 &1114917900
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1114917901}
-  - component: {fileID: 1114917903}
-  - component: {fileID: 1114917902}
-  m_Layer: 5
-  m_Name: PlayerLabel
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &1114917901
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1114917900}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1194825288}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0}
-  m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: 0, y: 6}
-  m_SizeDelta: {x: 700, y: 24}
-  m_Pivot: {x: 0.5, y: 0}
---- !u!114 &1114917902
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1114917900}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
-  m_Material: {fileID: 0}
-  m_Color: {r: 0.6627451, g: 0.60784316, b: 0.76862746, a: 1}
-  m_RaycastTarget: 0
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 16
-    m_FontStyle: 1
-    m_BestFit: 0
-    m_MinSize: 10
-    m_MaxSize: 40
-    m_Alignment: 4
-    m_AlignByGeometry: 0
-    m_RichText: 1
-    m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
-    m_LineSpacing: 1
-  m_Text: "\u0422\u0412\u041E\u042F \u0421\u0422\u0415\u041D\u0410"
---- !u!222 &1114917903
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1114917900}
-  m_CullTransparentMesh: 1
 --- !u!1001 &1149448368
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5437,9 +5227,6 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 450394527}
-  - {fileID: 639973692}
-  - {fileID: 1114917901}
-  - {fileID: 386793980}
   - {fileID: 1856187630}
   - {fileID: 684687963}
   - {fileID: 646165322}
@@ -5463,6 +5250,8 @@ GameObject:
   - component: {fileID: 1198421244}
   - component: {fileID: 1198421243}
   - component: {fileID: 1198421242}
+  - component: {fileID: 1198421248}
+  - component: {fileID: 1198421247}
   m_Layer: 5
   m_Name: VerityCanvas
   m_TagString: Untagged
@@ -5482,26 +5271,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b650e32de6367064cb15ac5619f4931c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Verity.Runtime::Verity.UI.GameView
-  enemySlots:
-  - {fileID: 622225383}
-  - {fileID: 1372043559}
-  - {fileID: 1919318685}
-  - {fileID: 1184305777}
-  - {fileID: 64441578}
-  playerSlots:
-  - {fileID: 1692760898}
-  - {fileID: 800965337}
-  - {fileID: 1265622804}
-  - {fileID: 1149448370}
-  - {fileID: 1694282475}
-  rosterSlots:
-  - {fileID: 120674449}
-  - {fileID: 733295717}
-  - {fileID: 732792783}
-  - {fileID: 781541097}
-  - {fileID: 954370381}
-  - {fileID: 1554749031}
-  - {fileID: 150055323}
+  battleUI: {fileID: 2110136718}
+  prepUI: {fileID: 1464982594}
+  shopUI: {fileID: 795846856}
+  dragManager: {fileID: 1198421248}
+  screenManager: {fileID: 1198421247}
   rosterHeaderText: {fileID: 388518137}
   currencyText: {fileID: 704683116}
   rouletteCostText: {fileID: 1027122994}
@@ -5509,44 +5283,7 @@ MonoBehaviour:
   startButton: {fileID: 1208561930}
   acquisitionDialog: {fileID: 1537849602}
   resultDialog: {fileID: 1835084163}
-  enemyHpColor: {r: 0.9372549, g: 0.35686275, b: 0.41960785, a: 1}
   tooltipView: {fileID: 136192451}
-  rosterPanelRoot: {fileID: 1203030257}
-  prepScreenRoot: {fileID: 1464982593}
-  battleScreenRoot: {fileID: 2110136717}
-  rouletteShopScreenRoot: {fileID: 795846855}
-  enemyPreviewSlots:
-  - {fileID: 1374162023}
-  - {fileID: 1468062875}
-  - {fileID: 1429263331}
-  - {fileID: 1844335199}
-  - {fileID: 2042607769}
-  lineupSlots:
-  - {fileID: 1818194668}
-  - {fileID: 1962850071}
-  - {fileID: 724536287}
-  - {fileID: 1760512042}
-  - {fileID: 2139529674}
-  upgradeSlot: {fileID: 90181476}
-  upgradeButton: {fileID: 800231977}
-  dragGhost: {fileID: 1353107864}
-  dragGhostImage: {fileID: 1353107865}
-  attackArrowPool: {fileID: 450394528}
-  floatingTextPool: {fileID: 646165323}
-  playerAttackArrowColor: {r: 0.3529412, g: 0.84705883, b: 0.47843137, a: 1}
-  enemyAttackArrowColor: {r: 0.9372549, g: 0.35686275, b: 0.41960785, a: 1}
-  attackArrowSideOffset: 20
-  attackArrowEdgeMargin: 6
-  floatingPlayerDamageColor: {r: 0.9372549, g: 0.35686275, b: 0.41960785, a: 1}
-  floatingEnemyDamageColor: {r: 1, g: 0.8509804, b: 0.23921569, a: 1}
-  floatingHealColor: {r: 0.3529412, g: 0.84705883, b: 0.47843137, a: 1}
-  floatingLifetime: 1
-  floatingRiseDistance: 70
-  floatingStartOffsetY: 70
-  floatingJitterStep: 28
-  startButtonReadyObject: {fileID: 0}
-  startButtonBattleObject: {fileID: 0}
-  leverAnimationNotifier: {fileID: 1275042935}
 --- !u!114 &1198421243
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5639,6 +5376,51 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &1198421247
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1198421241}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee306d55162dceb4a9c335fc6231bf1d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Verity.Runtime::Verity.UI.ScreenManager
+  prepScreenRoot: {fileID: 1464982593}
+  battleScreenRoot: {fileID: 2110136717}
+  rouletteShopScreenRoot: {fileID: 795846855}
+  rosterPanelRoot: {fileID: 1203030257}
+--- !u!114 &1198421248
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1198421241}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b25380b713633984db8929125fcce234, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Verity.Runtime::Verity.UI.DragManager
+  rosterSlots:
+  - {fileID: 120674449}
+  - {fileID: 733295717}
+  - {fileID: 732792783}
+  - {fileID: 781541097}
+  - {fileID: 954370381}
+  - {fileID: 1554749031}
+  - {fileID: 150055323}
+  lineupSlots:
+  - {fileID: 1818194668}
+  - {fileID: 1962850071}
+  - {fileID: 724536287}
+  - {fileID: 1760512042}
+  - {fileID: 2139529674}
+  upgradeSlot: {fileID: 90181476}
+  dragGhost: {fileID: 1353107864}
+  dragGhostImage: {fileID: 1353107865}
 --- !u!1 &1203030256
 GameObject:
   m_ObjectHideFlags: 0
@@ -6887,6 +6669,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1464982593}
+  - component: {fileID: 1464982594}
   m_Layer: 5
   m_Name: PrepScreen
   m_TagString: Untagged
@@ -6916,6 +6699,39 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1464982594
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1464982592}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 96238f5c70332b6449c2f55cb9711ab8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Verity.Runtime::Verity.UI.PrepUIManager
+  enemyPreviewSlots:
+  - {fileID: 1374162023}
+  - {fileID: 1468062875}
+  - {fileID: 1429263331}
+  - {fileID: 1844335199}
+  - {fileID: 2042607769}
+  lineupSlots:
+  - {fileID: 1818194668}
+  - {fileID: 1962850071}
+  - {fileID: 724536287}
+  - {fileID: 1760512042}
+  - {fileID: 2139529674}
+  rosterSlots:
+  - {fileID: 120674449}
+  - {fileID: 733295717}
+  - {fileID: 732792783}
+  - {fileID: 781541097}
+  - {fileID: 954370381}
+  - {fileID: 1554749031}
+  - {fileID: 150055323}
+  enemyHpColor: {r: 0.9372549, g: 0.35686275, b: 0.41960785, a: 1}
 --- !u!114 &1468062875 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7412893318210149193, guid: e9319424f0e38bd4894dedc8208936ef, type: 3}
@@ -8262,6 +8078,30 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6492398240583797993, guid: 8db8a9f2e351b3d409f996cf7e6d95ee, type: 3}
+      propertyPath: titleText
+      value: 
+      objectReference: {fileID: 245505994}
+    - target: {fileID: 6492398240583797993, guid: 8db8a9f2e351b3d409f996cf7e6d95ee, type: 3}
+      propertyPath: buttonText
+      value: 
+      objectReference: {fileID: 1953693123}
+    - target: {fileID: 6492398240583797993, guid: 8db8a9f2e351b3d409f996cf7e6d95ee, type: 3}
+      propertyPath: subtitleText
+      value: 
+      objectReference: {fileID: 1835084165}
+    - target: {fileID: 6492398240583797993, guid: 8db8a9f2e351b3d409f996cf7e6d95ee, type: 3}
+      propertyPath: winSubtitleFormat
+      value: "\u0412\u0435\u0440\u0438\u0442\u0438 \u043F\u0440\u043E\u0442\u0438\u0432\u043D\u0438\u043A\u0430 \u043F\u043E\u0431\u0435\u0436\u0434\u0435\u043D\u044B. \u0420\u0430\u0443\u043D\u0434 {0} \u043F\u0440\u043E\u0439\u0434\u0435\u043D."
+      objectReference: {fileID: 0}
+    - target: {fileID: 6492398240583797993, guid: 8db8a9f2e351b3d409f996cf7e6d95ee, type: 3}
+      propertyPath: lostSubtitleFormat
+      value: "\u0422\u0432\u043E\u0438 \u0432\u0435\u0440\u0438\u0442\u0438 \u0431\u044B\u043B\u0438 \u043F\u043E\u0431\u0435\u0436\u0434\u0435\u043D\u044B \u0432 \u0440\u0430\u0443\u043D\u0434\u0435 {0}."
+      objectReference: {fileID: 0}
+    - target: {fileID: 6492398240583797993, guid: 8db8a9f2e351b3d409f996cf7e6d95ee, type: 3}
+      propertyPath: finalSubtitleTextValue
+      value: "\u0422\u044B \u043F\u043E\u0431\u0435\u0434\u0438\u043B \u0432\u0441\u0435\u0445 \u0432\u0435\u0440\u0438\u0442\u0438 \u043F\u0440\u043E\u0442\u0438\u0432\u043D\u0438\u043A\u0430."
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -8283,6 +8123,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 4094088446581736278, guid: 8db8a9f2e351b3d409f996cf7e6d95ee, type: 3}
   m_PrefabInstance: {fileID: 1835084162}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1835084165 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8830290136866281802, guid: 8db8a9f2e351b3d409f996cf7e6d95ee, type: 3}
+  m_PrefabInstance: {fileID: 1835084162}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!114 &1844335199 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7412893318210149193, guid: e9319424f0e38bd4894dedc8208936ef, type: 3}
@@ -8735,6 +8586,17 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1924397995}
   m_CullTransparentMesh: 1
+--- !u!114 &1953693123 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2960792236824092229, guid: 8db8a9f2e351b3d409f996cf7e6d95ee, type: 3}
+  m_PrefabInstance: {fileID: 1835084162}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1 &1954878043
 GameObject:
   m_ObjectHideFlags: 0
@@ -9184,6 +9046,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2110136717}
+  - component: {fileID: 2110136718}
   m_Layer: 5
   m_Name: BattleScreen
   m_TagString: Untagged
@@ -9211,6 +9074,44 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &2110136718
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2110136716}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af4a343e7f30eb447ae44f26f474cc29, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Verity.Runtime::Verity.UI.BattleUIManager
+  enemySlots:
+  - {fileID: 622225383}
+  - {fileID: 1372043559}
+  - {fileID: 1919318685}
+  - {fileID: 1184305777}
+  - {fileID: 64441578}
+  playerSlots:
+  - {fileID: 1692760898}
+  - {fileID: 800965337}
+  - {fileID: 1265622804}
+  - {fileID: 1149448370}
+  - {fileID: 1694282475}
+  enemyHpColor: {r: 0.9372549, g: 0.35686275, b: 0.41960785, a: 1}
+  attackArrowPool: {fileID: 450394528}
+  floatingTextPool: {fileID: 646165323}
+  playerAttackArrowColor: {r: 0.3529412, g: 0.84705883, b: 0.47843137, a: 1}
+  enemyAttackArrowColor: {r: 0.9372549, g: 0.35686275, b: 0.41960785, a: 1}
+  attackArrowSideOffset: 20
+  attackArrowEdgeMargin: 6
+  floatingPlayerDamageColor: {r: 0.9372549, g: 0.35686275, b: 0.41960785, a: 1}
+  floatingEnemyDamageColor: {r: 1, g: 0.8509804, b: 0.23921569, a: 1}
+  floatingHealColor: {r: 0.3529412, g: 0.84705883, b: 0.47843137, a: 1}
+  floatingLifetime: 1
+  floatingRiseDistance: 70
+  floatingStartOffsetY: 70
+  floatingJitterStep: 28
 --- !u!1 &2129603299
 GameObject:
   m_ObjectHideFlags: 0

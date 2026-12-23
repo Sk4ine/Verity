@@ -8,13 +8,18 @@ namespace Verity.UI
     public sealed class ResultDialogView : MonoBehaviour
     {
         [SerializeField] private RectTransform root;
-        [SerializeField] private GameObject winGroup;
-        [SerializeField] private GameObject finalGroup;
-        [SerializeField] private GameObject lostGroup;
+        [SerializeField] private TMP_Text titleText;
         [SerializeField] private TMP_Text subtitleText;
+        [SerializeField] private TMP_Text buttonText;
+        [SerializeField] private string winTitleText = "ПОБЕДА";
+        [SerializeField] private string finalTitleText = "ЗАБЕГ ПРОЙДЕН";
+        [SerializeField] private string lostTitleText = "ПОРАЖЕНИЕ";
         [SerializeField] private string winSubtitleFormat = "Стена противника разрушена. Раунд {0} пройден.";
         [SerializeField] private string lostSubtitleFormat = "Твоя стена пала в раунде {0}.";
         [SerializeField] private string finalSubtitleTextValue = "Ты разрушил все вражеские стены.";
+        [SerializeField] private string winButtonText = "ДАЛЕЕ";
+        [SerializeField] private string finalButtonText = "НОВЫЙ ЗАБЕГ";
+        [SerializeField] private string lostButtonText = "НОВЫЙ ЗАБЕГ";
 
         private bool visibilityPending;
         private bool desiredVisible;
@@ -28,32 +33,20 @@ namespace Verity.UI
 
         public void ShowWin(int round)
         {
-            if (subtitleText != null && !string.IsNullOrEmpty(winSubtitleFormat))
-            {
-                subtitleText.text = string.Format(winSubtitleFormat, round);
-            }
-
-            ShowGroup(winGroup);
+            SetTexts(winTitleText, FormatSubtitle(winSubtitleFormat, round), winButtonText);
+            ShowDeferred();
         }
 
         public void ShowFinal()
         {
-            if (subtitleText != null && !string.IsNullOrEmpty(finalSubtitleTextValue))
-            {
-                subtitleText.text = finalSubtitleTextValue;
-            }
-
-            ShowGroup(finalGroup);
+            SetTexts(finalTitleText, finalSubtitleTextValue, finalButtonText);
+            ShowDeferred();
         }
 
         public void ShowLost(int round)
         {
-            if (subtitleText != null && !string.IsNullOrEmpty(lostSubtitleFormat))
-            {
-                subtitleText.text = string.Format(lostSubtitleFormat, round);
-            }
-
-            ShowGroup(lostGroup);
+            SetTexts(lostTitleText, FormatSubtitle(lostSubtitleFormat, round), lostButtonText);
+            ShowDeferred();
         }
 
         public void Hide()
@@ -76,7 +69,7 @@ namespace Verity.UI
             }
         }
 
-        private void ShowGroup(GameObject activeGroup)
+        private void ShowDeferred()
         {
             desiredVisible = true;
             visibilityPending = true;
@@ -84,17 +77,29 @@ namespace Verity.UI
             {
                 root.gameObject.SetActive(true);
             }
-            SetGroupActive(winGroup, activeGroup == winGroup);
-            SetGroupActive(finalGroup, activeGroup == finalGroup);
-            SetGroupActive(lostGroup, activeGroup == lostGroup);
         }
 
-        private static void SetGroupActive(GameObject group, bool active)
+        private void SetTexts(string title, string subtitle, string buttonLabel)
         {
-            if (group != null && group.activeSelf != active)
+            if (titleText != null && !string.IsNullOrEmpty(title))
             {
-                group.SetActive(active);
+                titleText.text = title;
             }
+
+            if (subtitleText != null && !string.IsNullOrEmpty(subtitle))
+            {
+                subtitleText.text = subtitle;
+            }
+
+            if (buttonText != null && !string.IsNullOrEmpty(buttonLabel))
+            {
+                buttonText.text = buttonLabel;
+            }
+        }
+
+        private static string FormatSubtitle(string format, int round)
+        {
+            return string.IsNullOrEmpty(format) ? null : string.Format(format, round);
         }
     }
 }

@@ -16,7 +16,7 @@ namespace Verity.Data
 
         public override void OnDealDamage(BattleContext context, BattleUnit self, BattleUnit target, int damageDealt)
         {
-            if (damageDealt <= 0 || target == null || target.IsClone)
+            if (damageDealt <= 0 || target == null)
             {
                 return;
             }
@@ -38,7 +38,7 @@ namespace Verity.Data
             for (int i = 0; i < enemies.Count; i++)
             {
                 BattleUnit enemy = enemies[i];
-                if (enemy == target || enemy.IsClone || !enemy.IsAlive)
+                if (enemy == target || !enemy.IsAlive)
                 {
                     continue;
                 }

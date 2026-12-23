@@ -72,7 +72,7 @@ namespace Verity.Core
             for (int i = 0; i < opponents.Count; i++)
             {
                 BattleUnit candidate = opponents[i];
-                if (!candidate.IsClone && candidate.IsAlive && candidate.Slot == attacker.Slot)
+                if (candidate.IsAlive && candidate.Slot == attacker.Slot)
                 {
                     return candidate;
                 }
@@ -83,7 +83,7 @@ namespace Verity.Core
             for (int i = 0; i < opponents.Count; i++)
             {
                 BattleUnit candidate = opponents[i];
-                if (candidate.IsClone || !candidate.IsAlive)
+                if (!candidate.IsAlive)
                 {
                     continue;
                 }
@@ -123,7 +123,7 @@ namespace Verity.Core
             units.Add(clone);
             if (cloneDefinition != null)
             {
-                clone.AddStatus(new CloneEffect(cloneDefinition, owner, Time, CloneEffectDuration));
+                ApplyStatus(cloneDefinition, owner, clone, CloneEffectDuration);
             }
 
             return clone;
@@ -156,9 +156,6 @@ namespace Verity.Core
                 if (!IsFinished)
                 {
                     TickAbilities(playerUnits, deltaTime);
-                }
-                if (!IsFinished)
-                {
                     TickAbilities(enemyUnits, deltaTime);
                 }
 
@@ -190,7 +187,7 @@ namespace Verity.Core
 
         internal void Heal(BattleUnit unit, int amount)
         {
-            if (IsFinished || unit == null || unit.IsClone || !unit.IsAlive || amount <= 0)
+            if (IsFinished || unit == null || !unit.IsAlive || amount <= 0)
             {
                 return;
             }
@@ -204,41 +201,21 @@ namespace Verity.Core
             }
         }
 
-        internal void Stun(BattleUnit target, StunEffectDefinition definition, float duration)
+        internal void ApplyStatus(StatusEffect definition, BattleUnit source, BattleUnit target, float duration, int damagePerSecond = 0)
         {
-            if (IsFinished || target == null || target.IsClone || !target.IsAlive || duration <= 0f || definition == null)
+            if (IsFinished || definition == null || target == null || !target.IsAlive || duration <= 0f)
             {
                 return;
             }
 
-            StunEffect existing = target.GetActiveStatus<StunEffect>(Time);
+            ActiveStatusEffect existing = target.GetActiveStatus(definition, Time);
             if (existing != null)
             {
-                existing.Refresh(Time, duration);
+                existing.RefreshFrom(source, Time, duration, damagePerSecond);
             }
             else
             {
-                target.AddStatus(new StunEffect(definition, null, Time, duration));
-            }
-        }
-
-        internal void Poison(BattleUnit source, BattleUnit target, PoisonEffectDefinition definition, float duration, int damagePerSecond)
-        {
-            if (IsFinished || target == null || target.IsClone || !target.IsAlive || duration <= 0f || damagePerSecond <= 0 || definition == null)
-            {
-                return;
-            }
-
-            PoisonEffect existing = target.GetActiveStatus<PoisonEffect>(Time);
-            if (existing != null)
-            {
-                existing.Refresh(Time, duration);
-                existing.DamagePerSecond = damagePerSecond;
-                existing.Source = source;
-            }
-            else
-            {
-                target.AddStatus(new PoisonEffect(definition, source, Time, duration, damagePerSecond));
+                target.AddStatus(definition.CreateRuntime(source, Time, duration, damagePerSecond));
             }
         }
 
@@ -430,7 +407,6 @@ namespace Verity.Core
                 BattleUnit chosen = ability.SelectTarget(context, attacker, opponents);
                 if (chosen != null
                     && chosen.IsAlive
-                    && !chosen.IsClone
                     && chosen.Side != attacker.Side
                     && opponents.Contains(chosen))
                 {
@@ -543,7 +519,7 @@ namespace Verity.Core
             int count = 0;
             for (int i = 0; i < units.Count; i++)
             {
-                if (!units[i].IsClone && units[i].IsAlive)
+                if (units[i].IsAlive)
                 {
                     count++;
                 }

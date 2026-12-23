@@ -33,7 +33,7 @@ namespace Verity.Data
                 for (int i = 0; i < enemies.Count; i++)
                 {
                     BattleUnit enemy = enemies[i];
-                    if (!enemy.IsClone && enemy.IsAlive)
+                    if (enemy.IsAlive)
                     {
                         candidates.Add(enemy);
                     }
@@ -42,7 +42,7 @@ namespace Verity.Data
                 if (candidates.Count > 0)
                 {
                     BattleUnit target = candidates[context.Rng.Next(candidates.Count)];
-                    context.Stun(target, stunEffect, ScaleDuration(stunDuration, self));
+                    context.ApplyStatus(stunEffect, self, target, ScaleDuration(stunDuration, self));
                 }
             }
         }
